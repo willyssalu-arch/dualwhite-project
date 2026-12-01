@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无常法资质测定</title>
+<style>
+:root{--paper:#fcfcfa;--ink:#1c1b19;--ink2:#3b3b39;--muted:#74746f;--faint:#adada8;--red:#a5281c;--kai:"Kaiti SC","STKaiti","KaiTi","楷体","Noto Serif SC","Songti SC",SimSun,serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+.ink{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{max-width:600px;margin:0 auto;padding:76px 40px 80px;min-height:100vh;background:linear-gradient(90deg,rgba(252,252,250,0),rgba(255,255,255,.94) 6%,rgba(255,255,255,.94) 94%,rgba(252,252,250,0))}
+.progress{position:fixed;top:0;left:0;right:0;height:2px;background:rgba(28,27,25,.08);z-index:5}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--ink),rgba(28,27,25,.45));transition:width .25s}
+header{position:relative;padding-right:64px}
+.seal{position:absolute;top:4px;right:0;width:44px;padding:7px 0;background:var(--red);color:var(--paper);font-family:var(--kai);font-size:1.05rem;line-height:1.15;text-align:center;writing-mode:vertical-rl;letter-spacing:.12em;border-radius:5px 3px 6px 4px;box-shadow:inset 0 0 0 2px rgba(252,252,250,.35);opacity:.92;display:flex;align-items:center;justify-content:center;height:62px}
+.eyebrow{font-family:var(--kai);color:var(--muted);letter-spacing:.35em;font-size:.86rem}
+h1{font-family:var(--kai);font-size:2.6rem;font-weight:400;letter-spacing:.2em;margin:2px 0 10px}
+h2{font-family:var(--kai);font-size:1.15rem;font-weight:400;letter-spacing:.4em;color:var(--ink2);margin:50px 0 2px;padding-bottom:10px}
+.brushline{border-bottom:1px solid;border-image:linear-gradient(90deg,rgba(28,27,25,.75),rgba(28,27,25,.3) 55%,rgba(28,27,25,0)) 1}
+p{margin:6px 0;color:var(--muted)}
+.small{font-size:.82rem;color:var(--muted)}
+.line-input{width:100%;padding:7px 2px;border:0;border-bottom:1px solid rgba(28,27,25,.22);background:transparent;color:var(--ink);font:inherit}
+.line-input::placeholder{color:var(--faint)}
+.line-input:focus{outline:0;border-bottom-color:var(--ink)}
+.namefield{display:flex;align-items:baseline;gap:14px;margin-top:22px}
+.namefield label{flex:none;font-family:var(--kai);font-size:1rem;color:var(--ink2);letter-spacing:.2em}
+.namefield .line-input{font-family:var(--kai);font-size:1.1rem}
+.question{padding:28px 0 22px;border-bottom:1px solid;border-image:linear-gradient(90deg,rgba(28,27,25,.28),rgba(28,27,25,.06) 70%,rgba(28,27,25,0)) 1}
+.qtext{display:flex;gap:14px;font-family:var(--kai);font-size:1.16rem;margin-bottom:10px}
+.qnum{flex:none;color:var(--faint);font-size:.95rem;font-variant-numeric:tabular-nums;padding-top:2px}
+.qhint{font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;font-size:.76rem;color:var(--faint);margin-left:8px}
+.choices{margin-left:32px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice label{position:relative;display:block;padding:5px 14px;margin:1px 0;color:var(--ink2);cursor:pointer;transition:.12s}
+.choice label::before,.ownwrap::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:3px;border-radius:2px 2px 3px 1px;background:var(--ink);opacity:0;transform:scaleY(.3);transition:.15s}
+.choice label:hover{background:linear-gradient(90deg,rgba(28,27,25,.06),rgba(28,27,25,0))}
+.choice input:checked+label{color:var(--ink);font-weight:600;background:linear-gradient(90deg,rgba(28,27,25,.1),rgba(28,27,25,0) 85%)}
+.choice input:checked+label::before,.ownwrap.filled::before{opacity:1;transform:none}
+.choice input:disabled+label{opacity:.36;cursor:not-allowed}
+.choice input:focus-visible+label{outline:1px solid var(--ink)}
+.choices.replaced .choice label{opacity:.38}
+.ownwrap{position:relative;display:flex;align-items:baseline;gap:10px;margin-top:8px;padding:0 14px;transition:.12s}
+.ownwrap .line-input{font-size:.9rem}
+.owntag{display:none;flex:none;font-family:var(--kai);font-size:.95rem;letter-spacing:.2em;color:var(--ink2)}
+.ownwrap.filled{background:linear-gradient(90deg,rgba(28,27,25,.1),rgba(28,27,25,0) 85%);padding-top:3px;padding-bottom:3px}
+.ownwrap.filled .owntag{display:inline}
+.ownwrap.filled .line-input{font-size:.98rem;font-weight:600;border-bottom-color:transparent}
+.actions{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:32px 0 8px}
+button{font-family:var(--kai);font-size:1.08rem;letter-spacing:.25em;cursor:pointer;color:var(--ink);background:transparent;border:0;border-bottom:1px solid rgba(28,27,25,.5);padding:6px 2px 4px 6px}
+button:hover{border-bottom-color:var(--ink);color:#000}
+.primary{background:var(--ink);color:var(--paper);border:0;padding:10px 22px 9px 26px;border-radius:4px 10px 5px 9px}
+.primary:hover{background:#000;color:var(--paper)}
+#error{color:var(--red);font-size:.88rem;min-height:1.4em}
+#results{display:none;margin-top:40px}
+.card{position:relative;padding:30px 28px 22px;background:rgba(255,255,255,.95);border:1px solid rgba(28,27,25,.55);outline:1px solid rgba(28,27,25,.18);outline-offset:4px}
+.card .seal{top:22px;right:22px;width:36px;height:50px;font-size:.9rem}
+.card h3{font-family:var(--kai);font-size:1.9rem;font-weight:400;letter-spacing:.16em;margin:4px 0 0;padding-right:54px}
+.rows{margin:18px 0 6px}
+.row{display:grid;grid-template-columns:2.9em auto auto 1fr;align-items:center;column-gap:14px;padding:13px 0;border-top:1px solid;border-image:linear-gradient(90deg,rgba(28,27,25,.3),rgba(28,27,25,.05)) 1}
+.aname{font-family:var(--kai);font-size:1.3rem}
+.boxes{display:flex;gap:3px}
+.box{width:13px;height:13px;border:1.4px solid var(--faint);border-radius:1px 2px 1px 2px}
+.box.on{background:var(--ink);border-color:var(--ink)}
+.stars{display:flex;gap:2px}
+.stars svg,.legend svg{width:19px;height:19px;display:block}
+.star-off{fill:none;stroke:var(--faint);stroke-width:1.4}
+.star-pos{fill:var(--ink);stroke:var(--ink);stroke-width:.6}
+.star-neg{fill:#000;stroke:#000;stroke-width:1}
+.value{justify-self:end;font-family:var(--kai);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.value.pos{color:var(--ink)}
+.value.neg{color:var(--red)}
+.verdict{grid-column:2/-1;font-family:var(--kai);font-size:1rem;letter-spacing:.06em;color:var(--ink2);margin-top:4px}
+.verdict q{display:block;quotes:none;font-size:.92rem;color:var(--muted);margin-top:1px}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);padding-top:12px;border-top:1px solid rgba(28,27,25,.18)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend svg{width:14px;height:14px}
+.legend .box{width:10px;height:10px}
+#diagnosis{font-family:var(--kai);font-size:1.08rem;color:var(--ink);margin:14px 0 4px}
+footer{color:var(--faint);font-size:.76rem;margin-top:40px}
+@media(max-width:520px){main{padding:40px 18px 52px}h1{font-size:2.1rem}.choices{margin-left:0}.row{grid-template-columns:2.9em 1fr auto;row-gap:6px}.stars{grid-column:2}.value{grid-column:3;grid-row:1}.box{width:11px;height:11px}.card{padding:22px 16px 16px}}
+</style>
+</head>
+<body>
+<svg id="inkScene" class="ink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <defs>
+    <!-- 墨色洇散：边缘随噪声走形，墨面浓淡不匀并带飞白 -->
+    <filter id="ink" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".011 .019" numOctaves="4" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="48" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.8" result="b"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".03 .05" numOctaves="3" seed="3" result="t"/>
+      <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.3" result="ta"/>
+      <feComposite in="b" in2="ta" operator="in"/>
+    </filter>
+    <filter id="wet" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".008 .012" numOctaves="3" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="9"/>
+    </filter>
+    <filter id="dry" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation=".5"/>
+    </filter>
+    <filter id="fibre" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".7 .25" numOctaves="2" seed="2"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .3  0 0 0 0 .3  0 0 0 0 .3  0 0 0 .1 -.02"/>
+    </filter>
+    <linearGradient id="gPeak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131313" stop-opacity=".92"/><stop offset=".42" stop-color="#1e1e1e" stop-opacity=".62"/><stop offset=".78" stop-color="#2a2a2a" stop-opacity=".12"/><stop offset="1" stop-color="#2a2a2a" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262626" stop-opacity=".5"/><stop offset=".7" stop-color="#2a2a2a" stop-opacity=".06"/><stop offset="1" stop-color="#2a2a2a" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2e2e" stop-opacity=".26"/><stop offset="1" stop-color="#2e2e2e" stop-opacity="0"/></linearGradient>
+    <radialGradient id="gMist"><stop offset="0" stop-color="#fcfcfa" stop-opacity=".96"/><stop offset=".6" stop-color="#fcfcfa" stop-opacity=".7"/><stop offset="1" stop-color="#fcfcfa" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="#fcfcfa"/>
+  <rect width="1200" height="900" filter="url(#fibre)"/>
+  <!-- 天际淡墨 -->
+  <ellipse cx="930" cy="60" rx="330" ry="70" fill="#1c1c1c" opacity=".12" filter="url(#wet)"/>
+  <!-- 远山 -->
+  <path filter="url(#ink)" fill="url(#gFar)" d="M-60,640 C60,590 130,500 215,520 C285,537 320,455 395,468 C470,481 530,575 660,610 L660,740 L-60,740 Z"/>
+  <!-- 后峰 -->
+  <path filter="url(#ink)" fill="url(#gBack)" d="M540,900 C585,720 630,570 688,470 C716,422 742,398 764,432 C806,496 850,640 910,900 Z"/>
+  <!-- 主峰 -->
+  <path filter="url(#ink)" fill="url(#gPeak)" d="M690,900 L716,650 C736,566 758,520 788,432 C804,382 814,300 850,228 C870,188 888,150 908,172 C932,200 936,282 960,332 C984,380 992,330 1012,300 C1032,274 1052,300 1066,362 C1086,442 1112,470 1142,522 C1172,572 1192,640 1210,700 L1210,900 Z"/>
+  <!-- 山腰云气 -->
+  <ellipse cx="900" cy="640" rx="420" ry="62" fill="url(#gMist)"/>
+  <ellipse cx="560" cy="700" rx="380" ry="54" fill="url(#gMist)"/>
+  <ellipse cx="1080" cy="560" rx="200" ry="34" fill="url(#gMist)" opacity=".8"/>
+  <!-- 近岸与疏松 -->
+  <path filter="url(#ink)" fill="#141414" opacity=".82" d="M-40,900 L-40,828 C90,796 210,806 325,830 C420,850 505,862 610,900 Z"/>
+  <g filter="url(#dry)" fill="#141414" stroke="#141414" stroke-linecap="round">
+    <path d="M152,818 C154,790 158,766 163,738" stroke-width="4" fill="none"/>
+    <ellipse cx="164" cy="742" rx="30" ry="7"/><ellipse cx="150" cy="760" rx="24" ry="6"/><ellipse cx="174" cy="726" rx="18" ry="5"/><ellipse cx="160" cy="778" rx="20" ry="5"/>
+    <path d="M232,824 C232,802 236,786 242,768" stroke-width="3" fill="none"/>
+    <ellipse cx="242" cy="770" rx="22" ry="5.5"/><ellipse cx="232" cy="786" rx="18" ry="5"/><ellipse cx="250" cy="757" rx="13" ry="4"/>
+  </g>
+  <!-- 孤舟与水纹 -->
+  <g filter="url(#dry)" stroke="#1c1c1c" stroke-linecap="round" fill="none">
+    <path d="M452,776 Q478,787 508,774 L500,781 Q478,790 460,782 Z" fill="#1c1c1c" stroke-width="1"/>
+    <path d="M480,776 L483,752" stroke-width="1.6"/>
+    <path d="M430,796 H520 M560,806 H640 M380,812 H440" stroke-width="1" opacity=".35"/>
+  </g>
+  <!-- 朱日与飞鸟 -->
+  <circle cx="330" cy="170" r="30" fill="#a5281c" opacity=".82" filter="url(#dry)"/>
+  <g filter="url(#dry)" stroke="#1c1c1c" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".7">
+    <path d="M520,250 q8,-7 14,0 q6,-7 14,0"/><path d="M566,226 q6,-5 11,0 q5,-5 11,0"/><path d="M600,262 q5,-4 9,0 q4,-4 9,0"/>
+  </g>
+</svg>
+<div class="progress"><div id="progressBar"></div></div>
+<main>
+<header>
+  <div class="seal">无常</div>
+  <div class="eyebrow">七相</div>
+  <h1>资质测定</h1>
+  <p>二十问，皆与修行无关。凭第一反应作答；选项都不合意时，写下自己的做法。</p>
+  <div class="namefield">
+    <label for="charName">姓名</label>
+    <input class="line-input" type="text" id="charName" maxlength="40" placeholder="灵光会与姓名共鸣" autocomplete="off">
+  </div>
+</header>
+
+<form id="quiz">
+  <h2 class="brushline">壹 · 择一</h2>
+  <div id="part1"></div>
+  <h2 class="brushline">贰 · 择多</h2>
+  <div id="part2"></div>
+  <div class="actions">
+    <button type="button" class="primary" id="submitBtn">生成测定</button>
+    <button type="button" id="resetBtn">换题重测</button>
+  </div>
+  <div id="error" role="alert"></div>
+</form>
+
+<section id="results" aria-live="polite">
+  <div class="card">
+    <div class="seal">测定</div>
+    <div class="eyebrow">无常法 · 七相</div>
+    <h3 id="reportName"></h3>
+    <p class="small" id="reportDate"></p>
+    <div class="rows" id="aspectResults"></div>
+    <div class="legend">
+      <span><i class="box on"></i>成长性</span>
+      
+      <span id="legendPos"></span>
+      <span id="legendNeg"></span>
+    </div>
+    <p id="diagnosis"></p>
+    <p class="small">数值＝方向 ×（方框＋十字星），范围 −15 至 +15。七相皆有方向。</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="primary" id="saveBtn">保存为图片</button>
+  </div>
+</section>
+<footer>同人设定辅助工具，非原作官方量表 · 本页面在浏览器本地计算，不上传任何数据。</footer>
+</main>
+<script>
+// 七相顺序：寂 空 灵 梵 荒 祸 奇
+const aspects = [
+ {key:"寂", name:"寂相", pos:[
+   ["樱舞　寂刹那樱满开","生者必灭，盛者必衰。"],
+   ["公孙策　无明印·涅炎转生","通晓无明方破妄，置于死地而后生"],
+   ["麦柯罗·赖特　焚魂圣火","焚烧身心，照亮正道的终末之火"]],
+  neg:[
+   ["克丽基·海德　显于我心之死意","将渴求破坏的一面完全展露"],
+   ["克丽基·海德　妄想终焉·至黑夜刃","以败亡为前提发动的必死一击"],
+   ["寂静王　破界","决定消灭所有的王者"]]},
+ {key:"空", name:"空相", pos:[
+   ["时雨终一　时雨计划统合终端","以家族之爱为中心设立的无常法"],
+   ["阿尔比恩·安妮·莫顿　万能威权·神圣王国","王国代代相传的创界法"],
+   ["艾兰迪娅·赫莱森　真世界·拂晓明星","她所追求且得到的，正是这份纯白的真相"]],
+  neg:[
+   ["时雨绫三　绝对正义执行机关","力量与胜利即为正义之证明。"],
+   ["空亡　堕落天·虚日赤法","仅为一人而存的乐园，至高的欢愉之地"],
+   ["强欲王　空华界","能够实现所有人愿望的空华界"]]},
+ {key:"灵", name:"灵相", pos:[
+   ["时雨麟五　逆十字·伪天音","反转天地，唯我独尊"],
+   ["洛宁勒斯·瑞克卢　活灵返魂之枢","逆转生死，摄魂镇灵"]],
+  neg:[
+   ["醉眼　醉迷香恐死毒","恐惧成真的能力"],
+   ["克丽基·海德　隐于死心之真我","其机理来源于对自身异常心理的恐惧"],
+   ["简·狄埃拉　完美骑士","为了逃避自我与现实而营造出了无比光辉的假想"],
+   ["恐惧王　灵狱界","比谁都害怕交流"]]},
+ {key:"梵", name:"梵相", pos:[
+   ["爱丽丝·艾达尔　影苍兰","在影中开放的花朵"],
+   ["时雨零　朔月境·梦幻国","用自己的双手抓住的自由之梦"],
+   ["严契　四方印·逍遥囚","创界巅峰的无常法使"]],
+  neg:[
+   ["纯净　净白光玉宝树","控制距离的能力"],
+   ["秩序王　梵定界","用严密秩序来运行的梵定界"]]},
+ {key:"荒", name:"荒相", pos:[
+   ["尤利亚　自净戒律·永冻寒晶","行事正直则不惧中伤，严守戒律则透明无垢"],
+   ["徐君义　祸福无定寸阴斗局","在一寸光阴之间决出胜负的公平决斗场"],
+   ["无名　圣十字·断罪裁决","罪者必罚。"]],
+  neg:[
+   ["提尔洛斯·K　解离魔躯","将自己的血肉化作侵蚀物质的毒物"],
+   ["时雨陵八　铁血掠夺蛮锤","每次攻击击中都会失去自己的一部分内脏"],
+   ["平等王　荒斗界","对世间的不公感到愤怒"]]},
+ {key:"祸", name:"祸相", pos:[
+   ["奥莉安娜·卡文　天轮抑滞·止戈和光","祈求美好的心灵从未改变"],
+   ["时雨灵寺　四柱乾坤网","四柱定命，乾坤罗网。"],
+   ["刘忠武　神煞乱命·玄仙罗网","一念乱天象，只手织乾坤。"]],
+  neg:[
+   ["时雨怜一　秽津日·咒天平","付出代价，得到成果的天平"],
+   ["奥鲁斯·奥提密斯　伪神愚像【俄勒特罗斯】","将极端的偏执之心转移到了异常的道路上"],
+   ["命运王　祸津界","用随机数来决定自己的行动"]]},
+ {key:"奇", name:"奇相", pos:[
+   ["泷泽吉久　败水坏兽","用污水制造出野兽"],
+   ["时雨凌二　奇变式·无限剑","以无限技求无败道。"],
+   ["暝客　暝刀","想要将一切斩断，于是做出了能够斩断一切的刀"],
+   ["暝客　非天净土","好奇、好战、自由、自在。"]],
+  neg:[
+   ["净炼　炼狱圣殿·痴愚宇宙","未知即为无尽地狱。"],
+   ["无限王　奇秘界","不满足于单一的状态"]]}
+];
+const K = aspects.map(a=>a.key);
+// 选项：[动作, 资质量加减, 倾向加减]；倾向为正＝执念握在手里，为负＝被执念牵着走（重走王者之路）
+// 每题五个选项：一个兼及型（多相并举）、两三个专注型（一相做到底）、一个淡漠型（几乎不作为）
+const singleBank = [
+ {t:"剥橘子时，那层白色的橘络。", o:[
+  ["一根根撕净，摆成一排，再把橘子分给旁边的人","梵3 奇3 荒3","梵1 奇1 荒1"],
+  ["撕到一丝不剩，才开始吃第一瓣","梵7 奇-3","梵-2"],
+  ["懒得撕，整瓣塞进嘴里","荒6 梵-3","荒-1"],
+  ["把撕下的橘络留着，攒在一个小罐里","空6 寂-3","空-2"],
+  ["吃了两瓣，把剩下的放在桌上没再碰","寂2 空-2 荒-2 奇-1"]]},
+ {t:"雨下了一整天，傍晚忽然停了。", o:[
+  ["出门走一圈，顺路把取消的事重新约上，回来记进日程","奇3 空3 梵3","奇1 空1 梵1"],
+  ["立刻换鞋出门，没定去哪","奇7 梵-3","奇-2"],
+  ["开着窗，一个人在屋里坐到天黑","灵7 荒-2","灵2"],
+  ["把没晾干的衣服全部重洗一遍","梵6 奇-2","梵-2"],
+  ["看了一眼窗外，拉上窗帘继续躺着","奇-3 荒-2 空-2"]]},
+ {t:"手机提示空间已满，里面有几千张照片。", o:[
+  ["挑着删掉一批，剩下的分好文件夹，再导出一份备份","寂3 梵3 空3","寂1 梵1 空1"],
+  ["全选，一次删光，没有翻看","寂7 空-4","寂-3"],
+  ["一张不删，去买了更大的存储","空7 寂-4","空-3"],
+  ["一张张翻看到半夜，最后没删","灵5 空3 寂-3","灵-1 空-1"],
+  ["关掉提示照常用，直到它彻底存不进去","梵-3 荒-2 寂-1 空-1"]]},
+ {t:"等电梯，它在别的楼层停了很久。", o:[
+  ["看了表，改走楼梯，路上把接下来的安排重排一遍","荒3 梵3 祸2 奇1","荒1 梵1"],
+  ["连着猛按了好几下按钮","荒7 灵-2","荒-3"],
+  ["去试另一部电梯，又折回来等这一部","祸6 奇2 梵-2","祸-2"],
+  ["走到角落，戴上耳机，背对着其他人","灵7 荒-3","灵-2"],
+  ["站在原地，一直等到它来","荒-2 奇-2 祸-1 梵-1"]]},
+ {t:"一碗面端上来，和菜单上的图不一样。", o:[
+  ["先尝一口，叫来店员问清楚，回家后照着图自己做了一碗","奇3 荒3 空3","奇1 荒1 空1"],
+  ["拍照留底，结账时按差价要求少付","祸7 灵-2","祸2"],
+  ["没碰筷子，起身换了一家","寂6 奇2 空-2","寂-1"],
+  ["吃完，付钱，从此绕开这条街","灵7 荒-4","灵-3"],
+  ["吃完，付钱，下周照常来","荒-2 祸-2 奇-2 寂-1"]]},
+ {t:"可以搬到五处中的任意一处住。", o:[
+  ["带院子的一楼，院子自己围、自己种，邻居来了就开门","空3 荒3 梵2 灵-1","空1 荒1 梵1"],
+  ["看得见全城的顶层，窗边架一台望远镜","梵7 灵2","梵-2"],
+  ["邻居互不往来的那栋，门口不挂名牌","灵7 荒-3","灵-2"],
+  ["可以按月换房间的那栋，行李不拆箱","奇7 梵-4 空-2","奇-3"],
+  ["哪处都没去看，留在原处","奇-3 空-2 荒-1 梵-1"]]},
+ {t:"路边有一只翻不过身的虫子。", o:[
+  ["蹲下看了一会儿，把它翻过来，拍照查了它的名字","奇3 荒3 梵3","奇1 荒1 梵1"],
+  ["用树枝把它挑到没人踩的草丛里","荒5 空3","荒2 空1"],
+  ["一直蹲着，看它自己能不能翻过来","奇6 祸2 荒-2","奇1 祸-1"],
+  ["抬脚踩了过去","寂7 空-3","寂-3"],
+  ["绕开它，没有停步","荒-3 奇-3 空-1 灵1"]]},
+ {t:"抽奖抽中了一件用不上的东西。", o:[
+  ["拆开看过，拿去换了件用得上的，换不掉的部分送了人","祸3 空3 寂2 奇2","祸1 空1 寂1"],
+  ["原封不动，收进柜子最里面","空7 寂-4","空-2"],
+  ["当场又买了三张奖券","祸7 梵-2","祸-3"],
+  ["拆了，把零件改成别的东西","奇6 空3 梵-2","奇2 空1"],
+  ["领奖时说不要了，空手回去","寂1 空-3 祸-2 奇-1"]]},
+ {t:"一首歌循环了三天，听腻了。", o:[
+  ["删掉这一首，找了它的翻唱，把歌单按年份重新排好","寂3 奇3 梵3","寂1 奇1 梵1"],
+  ["把整个歌单清空，从头再建","寂6 奇3 空-3","寂-2 奇-1"],
+  ["换成一首从没听过的语种的歌","奇7 梵-2","奇2"],
+  ["留着不删，移到歌单最后","空6 寂-3","空-1"],
+  ["没换，接着放，当背景音","奇-3 寂-2 梵-1 空-1"]]},
+ {t:"排队时，有人插到了你前面。", o:[
+  ["请对方到后面去，对方不动就叫来工作人员，事后没再提","荒3 梵3 寂2 祸1","荒1 梵1 寂1"],
+  ["提高声音，让整条队都听见","荒7 灵-3","荒-3"],
+  ["一言不发，记下对方的样子和衣服","祸7 荒-3","祸-3"],
+  ["离开这条队，去没人的窗口重新排","灵6 奇1 荒-4","灵-2"],
+  ["往后挪了半步，继续排","荒-4 祸-2 梵-1"]]},
+ {t:"收到一个没写寄件人的包裹。", o:[
+  ["掂了重量，打电话问快递员，问不出来就拆开，登记了里面的东西","祸3 荒3 梵3 奇1","祸1 荒1 梵1"],
+  ["剪刀都没拿，直接撕开","奇6 空3 梵-3","奇-2 空-1"],
+  ["原样贴好，写上“拒收”退回","寂6 空-3 奇-2","寂1"],
+  ["放进储物间，一直没开","灵5 空3 奇-3","灵-2 空-1"],
+  ["搁在门口，过了几天才想起来","奇-3 梵-3 祸-1"]]},
+ {t:"冬天早晨，闹钟响了。", o:[
+  ["响第一声就起，把衣服捂热穿上，出门跑了一圈","荒4 梵3 空2","荒1 梵1 空1"],
+  ["按掉，等五分钟后的第二个，再等第三个","梵6 祸2 荒-2","梵-2"],
+  ["关掉全部闹钟，蒙头继续睡","寂5 灵3 梵-4","寂-2 灵-1"],
+  ["起来以后，把今天排好的事全部换掉","奇7 梵-4","奇-3"],
+  ["醒着躺到不得不起为止","荒-3 梵-2 奇-2"]]},
+ {t:"给朋友指一条很绕的路。", o:[
+  ["画了张图，标上几个沿途的记号，约好时间到路口接","梵3 荒3 奇2 空1","梵1 荒1 奇1"],
+  ["写了一份精确到米和转弯次数的说明","梵7 奇-3","梵-2"],
+  ["只说了一句“看到橘猫就右转”","奇6 祸2 梵-3","奇1"],
+  ["提议改在外面见，没让对方来","灵7 荒-2","灵-3"],
+  ["发了个定位，没再回消息","灵1 荒-3 梵-2 空-2"]]},
+ {t:"一只用了很久的杯子摔碎了。", o:[
+  ["扫干净，留下一片放进抽屉，周末自己去烧了一只新的","空4 寂3 奇2 荒1","空1 寂1"],
+  ["扫进簸箕倒掉，没再提起","寂7 空-3","寂2"],
+  ["当天跑了三家店，买到一只一模一样的","空7 寂-4 奇-2","空-3"],
+  ["把同一套的其他几只也一起扔了","寂7 空-4","寂-3"],
+  ["把碎片拨到墙角，过了两天才收","梵-3 荒-2 寂-1 空-1"]]},
+ {t:"夜里醒来，离天亮还有两小时。", o:[
+  ["把想到的事写下来，起来做完其中一件，再回去睡","梵3 荒3 空2 寂1","梵1 荒1"],
+  ["看一眼时间，反复算还能睡几个小时","祸6 梵3","祸-2 梵-1"],
+  ["关着灯，听外面的声音听到天亮","灵7 荒-2","灵2"],
+  ["拿起手机，一条接一条刷到闹钟响","奇6 灵2 梵-3","奇-2"],
+  ["翻了个身，闭着眼等","荒-2 奇-2 梵-1 祸-1"]]},
+ {t:"最后一块蛋糕，两个人都想要。", o:[
+  ["自己动手切成两半，让对方先挑，顺手把盘子洗了","荒4 祸3 梵2","荒1 祸1"],
+  ["整块推给对方，自己没再看","寂6 空-4","寂1"],
+  ["自己吃掉，说好下次请对方吃一整个","空6 祸3 荒-2","空-2 祸1"],
+  ["掏出硬币，猜正反决定","祸7 梵-2","祸-2"],
+  ["两个人都没动，蛋糕放到了第二天","空-3 荒-3 祸-1"]]},
+ {t:"借出去的书，三个月没还。", o:[
+  ["当面提了一次，约定下周还，在日历上记了一笔","荒3 梵3 祸3","荒1 梵1 祸1"],
+  ["不提，但从此不再借任何东西给对方","祸7 灵2 荒-3","祸-3"],
+  ["告诉对方“送你了”，回家把书架上的空位填上","寂5 空2 祸-3","寂2"],
+  ["跑遍旧书店，又买回一本一样的","空7 寂-3","空-2"],
+  ["偶尔想起来，没问，也没做什么","荒-3 祸-2 空-1 梵-1"]]},
+ {t:"墙上的钟慢了五分钟。", o:[
+  ["搬凳子调准，顺便换了电池，在背面写上日期","梵4 荒2 空2","梵1 荒1"],
+  ["把家里所有的钟、表和电器时间都对了一遍","梵7 奇-3","梵-3"],
+  ["故意再拨慢五分钟，等别人发现","奇7 梵-4","奇-2"],
+  ["摘下来收进柜子，墙上空着","寂6 梵-2 空-1","寂1"],
+  ["没动它，照旧每天看它","荒-3 梵-2 奇-1"]]},
+ {t:"路上有一枚硬币。", o:[
+  ["捡起来，在手里抛了一下，投进前面的募捐箱","祸3 奇2 荒2 空1 寂1","祸1 荒1"],
+  ["捡起来擦干净，放进专门攒硬币的罐子","空7 寂-2","空-1"],
+  ["捡起来抛三次，按正反决定今天走哪条路","祸7 奇3 梵-3","祸-3"],
+  ["一脚把它踢进了下水道口","寂6 荒2 空-3","寂-2"],
+  ["看见了，没弯腰，走过去","空-3 祸-3 奇-1"]]},
+ {t:"常去的店换了老板，味道变了。", o:[
+  ["把新菜试了一遍，向老板提了一条意见，回家照原来的味道做了一次","奇3 荒3 空3","奇1 荒1 空1"],
+  ["结完账，删掉收藏，再没去过","寂7 空-3","寂1"],
+  ["每次去都要求按原来的做法做","荒5 空4 奇-3","荒-2 空-2"],
+  ["四处打听原来的老板搬去了哪","空6 祸3 寂-3","空-2"],
+  ["照旧每周去，点一样的东西","奇-3 寂-2 荒-2"]]},
+ {t:"联机游戏里出现一个能稳赢的漏洞。", o:[
+  ["试了一次弄明白原理，告诉了所有人，然后提交给制作方","奇3 荒3 梵3","奇1 荒1 梵1"],
+  ["每一局都用，一直用到被修复","空7 荒-4","空-3"],
+  ["用了一局，下一局故意输回去","祸7","祸2"],
+  ["卸载了游戏","寂7 空-2 奇-1","寂-2"],
+  ["没用也没说，照常打完下线","奇-3 荒-2 空-2 祸-1"]]},
+ {t:"公园长椅的一头，已经坐了个陌生人。", o:[
+  ["点头打了招呼，坐在另一头，把包放在中间","梵3 灵3 荒2","梵1 灵1"],
+  ["坐下就开口聊了起来","奇5 荒4 灵-4","奇1 荒1"],
+  ["绕了半圈，找了张没人的长椅","灵7 荒-3","灵-2"],
+  ["站在旁边等，直到对方离开才坐","灵4 祸3 荒-3","灵-2 祸-1"],
+  ["没坐，走出了公园","寂1 空-2 荒-2 奇-2"]]},
+ {t:"手写一封信，最后一行写错了一个字。", o:[
+  ["划掉写对，在页边签了名，按原定时间寄出","荒3 梵3 寂2","荒1 梵1 寂1"],
+  ["整页重抄，直到一个错字都没有","梵7 奇-3","梵-3"],
+  ["顺着错字，把这一句改成了另一句","奇7 梵-3","奇2"],
+  ["把信撕碎，没有再写","寂7 空-3","寂-3"],
+  ["把信夹进书里，一直没寄","空1 荒-3 梵-2 寂-1"]]},
+ {t:"自动贩卖机吞了你的钱。", o:[
+  ["打了报修电话，贴了张字条提醒后面的人，记下金额等退款","梵3 荒3 祸3","梵1 荒1 祸1"],
+  ["用力拍了它好几下","荒7 梵-2","荒-3"],
+  ["又投了一次，再被吞，又投了第三次","祸7 寂-2","祸-3"],
+  ["换了个按钮和投币顺序，试它的反应","奇6 祸2","奇1"],
+  ["看了它几秒，转身走了","荒-3 祸-3 梵-1"]]},
+ {t:"窗外可以种一棵树。", o:[
+  ["种一棵会结果的，每年修一次枝，果子分给邻居","空3 梵3 荒3","空1 梵1 荒1"],
+  ["种四季常青、样子不变的","梵6 奇-4","梵-2"],
+  ["种每一季样子都不同的","奇7 梵-2","奇1"],
+  ["种高到能挡住对面所有窗户的","灵7 荒-2","灵-3"],
+  ["那块地一直空着，没种","寂1 空-3 奇-2 梵-2"]]},
+ {t:"一件外套穿了八年，袖口磨破了。", o:[
+  ["自己缝好袖口，算了算穿过多少次，又穿了一个冬天","空3 祸3 荒3","空1 祸1 荒1"],
+  ["叠好捐掉，当天没再买新的","寂7 空-3","寂2"],
+  ["剪开，改成了一个包","奇6 空3","奇2 空1"],
+  ["洗净装袋，收进柜顶，再没拿出来","空7 寂-4","空-3"],
+  ["挂回原处，没补也没扔","寂-2 梵-2 奇-2 荒-1"]]},
+ {t:"约好的朋友迟到了四十分钟。", o:[
+  ["自己先逛起来，人到了当面说了一句，下次改约在有座位的地方","荒3 梵3 灵2 奇2","荒1 梵1 灵1"],
+  ["下次见面，自己也晚到四十分钟","祸7 荒2","祸-3"],
+  ["人一到，就当着其他人的面发了火","荒7 灵-3","荒-3"],
+  ["没等，没发消息，直接回家","寂5 灵4 荒-3","寂-2 灵-2"],
+  ["站在原地等到人来，什么也没说","荒-3 奇-2 祸-1 寂-1"]]},
+ {t:"自助餐，限时九十分钟。", o:[
+  ["先转一圈定好顺序，每样尝一口，最后只续最喜欢的那两样","梵3 奇3 空3","梵1 奇1 空1"],
+  ["从最贵的开始拿，吃到回本为止","祸7 空3","祸-2 空-1"],
+  ["每样都堆满一盘，吃不完也拿","空7 寂-3","空-3"],
+  ["拿了一盘，吃完就放下筷子等别人","寂6 空-4","寂1"],
+  ["别人拿什么，就跟着拿什么","奇-2 梵-2 荒-2 空-1"]]},
+ {t:"抽屉深处翻出一把不知道开什么的钥匙。", o:[
+  ["把家里的锁试了一遍，问了家里人，贴上标签收好","梵3 空3 荒2 祸1","梵1 空1"],
+  ["当场扔进垃圾桶","寂7 空-3","寂1"],
+  ["挂在自己的钥匙串上，每天带着","奇4 灵3 空2","奇1"],
+  ["把这个抽屉里的东西全部倒出来，重新分类","梵7 奇-2","梵-2"],
+  ["看了一眼，推回抽屉深处","奇-3 梵-2 寂-1 荒-1"]]},
+ {t:"带着几个人走到一半，发现走错了路。", o:[
+  ["当场说出来，对照地图定了新路线，到了以后请大家喝东西","荒3 梵3 祸3","荒1 梵1 祸1"],
+  ["不说，带着大家多绕一圈回到正路","灵6 梵2 荒-4","灵-3"],
+  ["说出来，提议干脆沿这条错路走到底","奇7 梵-3","奇1"],
+  ["说了一句“今天到这儿”，各自散了","寂7 荒-2","寂-3"],
+  ["让别人来带路，自己走到队尾","荒-3 梵-3 奇-1"]]}
+];
+const multiBank = [
+ {t:"搬去小一半的住处，哪些会带走？", o:[
+  ["一箱写满的旧笔记本，按年份捆好","梵5 空3","梵1 空1"],
+  ["别人写给你的信，一封不落","空6 寂-3","空-1"],
+  ["一只箱子能装下的东西，其余全部送人","寂6 荒2 空-3","寂2"],
+  ["借条、收据和记账本","祸6 梵2","祸-2"],
+  ["搬家公司装什么，就带什么","梵-3 空-2 荒-2 奇-1"]]},
+ {t:"独自在陌生城市的一个下午，会做哪些事？", o:[
+  ["不看地图乱走，遇到没走过的路口就拐","奇6 梵-2","奇2"],
+  ["登上最高的地方，把街道的走向画下来","梵6 空1","梵1"],
+  ["一直走到天黑，脚上磨出水泡","荒6","荒1"],
+  ["找一家没什么人的店，坐在最里面的位子","灵6 荒-2","灵1"],
+  ["回住处拉上窗帘睡觉","寂1 奇-4 荒-3 空-1"]]},
+ {t:"深夜在家，听到哪些声音会放下手里的事去看？", o:[
+  ["楼下的争吵","荒6 灵-2","荒-1"],
+  ["隔壁的哭声","空4 荒2 灵-2","空1"],
+  ["硬币落地后转了很久的声音","祸6 奇2","祸-1"],
+  ["什么东西断裂的一声，之后再没有动静","寂6","寂1"],
+  ["都听见了，没有起身","灵1 荒-3 奇-3 空-2"]]},
+ {t:"替朋友照看阳台的花一个月，会做哪些事？", o:[
+  ["定好日程，按时按量浇水并记录","梵6 奇-2","梵1"],
+  ["把花盆换成自己觉得合适的样式和位置","梵4 空4","梵-2 空-1"],
+  ["把两盆并在一起，看会长成什么样","奇6 梵-2","奇-1"],
+  ["枯了一盆，告诉朋友并赔了一盆","荒5 祸4","荒1 祸2"],
+  ["想起来才浇一次","梵-4 荒-2 空-2"]]},
+ {t:"下面哪些话，你自己说过不止一次？", o:[
+  ["“放回原处。”","梵6","梵-1"],
+  ["“凭什么。”","荒5 祸4","荒-2 祸-2"],
+  ["“别管我。”","灵6 荒-1","灵-2"],
+  ["“试试看。”","奇6","奇1"],
+  ["“随便。”","梵-3 荒-3 空-3 奇-1"]]},
+ {t:"下面哪些事，你做过不止一次？", o:[
+  ["把多找的钱追上去退回","荒5 祸4","荒2 祸1"],
+  ["把别人弄乱的公用物品重新摆好","梵6","梵-1"],
+  ["为一件东西排了两小时以上的队","空6","空-1"],
+  ["聚会进行到一半，一个人先走了","灵5 寂3","灵-1 寂1"],
+  ["这些都没做过","荒-2 梵-2 空-2 灵-2 祸-1"]]},
+ {t:"出门十天，包里一定有哪些？", o:[
+  ["备用的药、充电器和一份清单","梵6","梵1"],
+  ["一件用不上、但每次都带的旧物","空6 寂-3","空-1"],
+  ["耳机、帽子和墨镜","灵6","灵1"],
+  ["一副骰子或一副牌","祸5 奇3","祸-1 奇1"],
+  ["到出发前一晚，才随手塞进去的几件","梵-4 空-2 祸-1"]]},
+ {t:"走在路上，哪些情景会让你停下来看？", o:[
+  ["两个孩子在分一袋糖","荒6","荒1"],
+  ["拆到一半的老房子","寂6","寂1"],
+  ["橱窗里一件标价很高的东西","空6","空-1"],
+  ["地图上没有标出的小巷","奇6 灵2","奇2"],
+  ["都没有停，一路走到目的地","奇-3 空-2 荒-2 寂-1"]]},
+ {t:"一件做了很久的事，在哪些时候你停过手？", o:[
+  ["发现有人因此吃了亏","荒6","荒1"],
+  ["算出来投入的已经收不回","祸6","祸1"],
+  ["每天做的都和前一天一样","奇6 梵-2","奇-1"],
+  ["做到一半放下，之后再没碰过","寂6 空-2","寂-2"],
+  ["没有停过，一直做到别人叫停","寂-3 奇-3 荒-1 祸-1"]]},
+ {t:"一个只属于你的房间，里面会放哪些？", o:[
+  ["一把只能从里面锁上的锁","灵6 荒-2","灵-2"],
+  ["一面贴满计划和清单的墙","梵6 奇-2","梵-1"],
+  ["一直想要、却没地方放的东西","空6 寂-3","空-2"],
+  ["一张可以随便弄乱、随便画的大桌子","奇5 荒2 梵-2","奇1"],
+  ["原来放着什么，就还是什么","空-3 奇-3 梵-2 灵-1"]]}
+];
+const SINGLE_COUNT = 15, MULTI_COUNT = 5, MULTI_MAX = 3;
+const BOX_DIV = 3.8;
+const STAR_DIV = 2; // 倾向总量换算为十字星的除数 // 资质量换算为方框的除数
+const EXCLUDE_RATE = 0.15; // 自填做法时，被排除选项按此比例反向计入
+// 相制：一对相悖的执念同时成形时，彼此牵制，两者都更握得住
+const TEMPER_PAIRS = [["寂","空"],["梵","奇"],["荒","灵"]];
+// 相激：两种被牵着走的执念同时出现时，彼此加深
+const AGGRAVATE_PAIRS = [["寂","灵"],["空","祸"],["梵","荒"],["奇","寂"],["祸","灵"]];
+function parseDelta(s){
+ const d={}; if(!s)return d;
+ s.split(" ").forEach(x=>{d[x[0]]=Number(x.slice(1))});
+ return d;
+}
+[singleBank,multiBank].forEach((bank,m)=>bank.forEach(q=>{q.m=m;q.o=q.o.map(o=>({t:o[0],g:parseDelta(o[1]),p:parseDelta(o[2])}))}));
+
+function sample(arr,n){
+ const a=arr.slice();
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a.slice(0,n);
+}
+let drawn=[]; // 本次抽到的题
+function renderQuestion(container, q, index){
+ const wrap=document.createElement("div"); wrap.className="question";
+ const qt=document.createElement("div"); qt.className="qtext";
+ const num=document.createElement("span"); num.className="qnum"; num.textContent=String(index+1).padStart(2,"0");
+ const txt=document.createElement("span"); txt.textContent=q.t;
+ if(q.m){const hint=document.createElement("span"); hint.className="qhint"; hint.textContent="至多 "+MULTI_MAX+" 项，可同时自填"; txt.appendChild(hint)}
+ qt.append(num,txt); wrap.appendChild(qt);
+ const choices=document.createElement("div"); choices.className="choices";
+ const ownWrap=document.createElement("div"); ownWrap.className="ownwrap";
+ const tag=document.createElement("span"); tag.className="owntag"; tag.textContent="己见";
+ const own=document.createElement("input"); own.type="text"; own.className="line-input"; own.id="own_"+index; own.maxLength=200; own.placeholder="或者，写下你自己的做法";
+ ownWrap.append(tag,own);
+ const syncOwn=()=>{
+  const filled=own.value.trim()!=="";
+  ownWrap.classList.toggle("filled",filled);
+  if(!q.m)choices.classList.toggle("replaced",filled);
+ };
+ q.o.forEach((opt,i)=>{
+  const id="q_"+index+"_"+i;
+  const item=document.createElement("div"); item.className="choice";
+  const input=document.createElement("input"); input.type=q.m?"checkbox":"radio"; input.name="q_"+index; input.id=id; input.value=String(i);
+  input.addEventListener("change",()=>{
+   // 单选题：选了选项，就不再算自填；多选题两者并存
+   if(q.m)limitMulti(index); else{own.value="";syncOwn()}
+   updateProgress();
+  });
+  const label=document.createElement("label"); label.htmlFor=id; label.textContent=opt.t;
+  item.append(input,label); choices.appendChild(item);
+ });
+ own.addEventListener("input",()=>{
+  // 单选题：写了自己的做法，就取消已选的选项
+  if(!q.m&&own.value.trim()!=="")document.querySelectorAll('input[name="q_'+index+'"]').forEach(el=>{el.checked=false});
+  syncOwn(); updateProgress();
+ });
+ choices.appendChild(ownWrap);
+ wrap.appendChild(choices); container.appendChild(wrap);
+}
+function drawQuiz(){
+ drawn=sample(singleBank,SINGLE_COUNT).concat(sample(multiBank,MULTI_COUNT));
+ const part1Box=document.getElementById("part1"), part2Box=document.getElementById("part2");
+ part1Box.innerHTML=""; part2Box.innerHTML="";
+ drawn.forEach((q,i)=>renderQuestion(q.m?part2Box:part1Box,q,i));
+ document.getElementById("results").style.display="none";
+ document.getElementById("error").textContent="";
+ updateProgress();
+}
+
+function picked(index){return [...document.querySelectorAll('input[name="q_'+index+'"]:checked')].map(el=>Number(el.value))}
+function ownText(index){return document.getElementById("own_"+index).value.trim()}
+function isAnswered(index){return picked(index).length>0||ownText(index)!==""}
+function limitMulti(index){
+ const full=picked(index).length>=MULTI_MAX;
+ document.querySelectorAll('input[name="q_'+index+'"]').forEach(el=>{el.disabled=full&&!el.checked});
+}
+function updateProgress(){
+ let answered=0;
+ for(let i=0;i<drawn.length;i++)if(isAnswered(i))answered++;
+ document.getElementById("progressBar").style.width=(drawn.length?answered/drawn.length*100:0)+"%";
+}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
+
+// 字符串哈希与确定性随机数
+function hashStr(str){
+ let h=1779033703^str.length;
+ for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+ h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);
+ return (h^=h>>>16)>>>0;
+}
+function mulberry32(a){
+ return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}
+}
+// 姓名种子：先定整个人的灵光底色（−4 至 +2），再给七相各自一个偏移（−3 至 +3）；不影响十字星方向
+function seedOffsets(name){
+ const off={}; K.forEach(k=>off[k]=0);
+ if(!name)return off;
+ const rnd=mulberry32(hashStr("无常法#"+name));
+ const base=Math.floor(rnd()*7)-4;
+ K.forEach(k=>off[k]=base+Math.floor(rnd()*7)-3);
+ return off;
+}
+// 排除法：自填做法即否定了这些选项——它们代表的相按比例扣回，题目未触及的相得到补偿
+function applyExclusion(q, excluded, G, bonus){
+ excluded.forEach(i=>{const g=q.o[i].g; for(const k in g)G[k]-=g[k]*EXCLUDE_RATE});
+ K.filter(k=>!q.o.some(o=>(o.g[k]||0)>=3)).forEach(k=>{G[k]+=bonus});
+}
+
+function compute(name){
+ // G 资质量；N 触及该相的题数；H 握得住的次数；X 被牵着走的次数
+ const G={}, N={}, H={}, X={}, pMax={}; K.forEach(k=>{G[k]=0;N[k]=0;H[k]=0;X[k]=0;pMax[k]=0});
+ drawn.forEach((q,i)=>{
+  // 本次抽到的题里，各相倾向的可得上限
+  K.forEach(k=>{
+   const abs=q.o.map(o=>Math.abs(o.p[k]||0)).sort((x,y)=>y-x);
+   pMax[k]+=q.m?abs.slice(0,MULTI_MAX).reduce((s,v)=>s+v,0):abs[0];
+  });
+  const sel=picked(i), touched={};
+  sel.forEach(v=>{
+   const o=q.o[v];
+   for(const k in o.g){G[k]+=o.g[k]; if(o.g[k]>=3)touched[k]=1}
+   for(const k in o.p){if(o.p[k]>0)H[k]+=o.p[k]; else X[k]-=o.p[k]}
+  });
+  for(const k in touched)N[k]++;
+  if(ownText(i))applyExclusion(q,q.o.map((_,j)=>j).filter(j=>!sel.includes(j)),G,q.m?3:4);
+ });
+ // 追问本心：同一种执念在互不相干的事上反复出现，比一次强烈的表态更作数
+ K.forEach(k=>{G[k]*=0.5+0.15*Math.min(N[k],8)});
+ const P={}; K.forEach(k=>{
+  P[k]=H[k]-X[k];
+  if(X[k]>=3&&H[k]===0)P[k]-=2; // 从未收住过
+  if(H[k]>=3&&X[k]===0)P[k]+=1; // 从未失手过
+ });
+ TEMPER_PAIRS.forEach(([a,b])=>{if(N[a]>=3&&N[b]>=3){P[a]+=1;P[b]+=1}});
+ AGGRAVATE_PAIRS.forEach(([a,b])=>{if(X[a]>=2&&X[b]>=2){P[a]-=1;P[b]-=1}});
+ // 记着账却从不当面：怨无处去
+ if(X["祸"]>=2&&N["荒"]<=1)P["祸"]-=1;
+ const off=seedOffsets(name);
+ // 没有无方向的相：恰好相抵时，先看这份答卷整体是收得住还是收不住，再看作答本身
+ const lean=K.reduce((s,k)=>s+P[k],0);
+ const sig=hashStr(drawn.map((q,i)=>q.t+":"+picked(i).join(",")+(ownText(i)?"*":"")).join("|"));
+ return aspects.map((a,idx)=>{
+  const k=a.key;
+  const boxes=clamp(Math.round(G[k]/BOX_DIV)+off[k],0,10);
+  let dir=P[k]>0?1:P[k]<0?-1:0;
+  if(dir===0)dir=lean>0?1:lean<0?-1:((sig>>>idx)&1?1:-1);
+  const stars=clamp(Math.round(Math.abs(P[k])/STAR_DIV),1,5);
+  return {a,boxes,stars,dir,total:boxes+stars};
+ });
+}
+
+// 十字星：未点亮为空心；正向内缩为 X 字；负向完全涂黑
+const STAR_PTS=[[12,1],[14.6,9.4],[23,12],[14.6,14.6],[12,23],[9.4,14.6],[1,12],[9.4,9.4]];
+const X_PTS=[[12,2],[13.3,10.7],[22,12],[13.3,13.3],[12,22],[10.7,13.3],[2,12],[10.7,10.7]];
+const SVGNS="http://www.w3.org/2000/svg";
+function starSvg(state){
+ const svg=document.createElementNS(SVGNS,"svg"); svg.setAttribute("viewBox","0 0 24 24"); svg.setAttribute("aria-hidden","true");
+ const p=document.createElementNS(SVGNS,"polygon");
+ p.setAttribute("points",(state==="pos"?X_PTS:STAR_PTS).map(pt=>pt.join(",")).join(" "));
+ if(state==="pos")p.setAttribute("transform","rotate(45 12 12)");
+ p.setAttribute("class","star-"+state);
+ svg.appendChild(p); return svg;
+}
+[["legendPos","pos","正向：稳定可控"],["legendNeg","neg","负向：趋同王者"]].forEach(([id,st,txt])=>{
+ document.getElementById(id).append(starSvg(st),document.createTextNode(txt));
+});
+
+function starState(r,i){return i<r.stars?(r.dir>0?"pos":"neg"):"off"}
+function fmtValue(r){return (r.dir>0?"+":"−")+r.total}
+// 引用按强弱取：数值越高，取到的无常法境界越高，负向尽头是该相的王者
+function verdict(r){
+ const list=r.dir>0?r.a.pos:r.a.neg;
+ return list[Math.min(list.length-1,Math.floor((r.total-1)/15*list.length))];
+}
+let lastReport=null;
+document.getElementById("submitBtn").addEventListener("click",()=>{
+ let missing=0;
+ for(let i=0;i<drawn.length;i++)if(!isAnswered(i))missing++;
+ if(missing){document.getElementById("error").textContent="尚有 "+missing+" 题未作答。";return}
+ document.getElementById("error").textContent="";
+ const name=document.getElementById("charName").value.trim();
+ const res=compute(name);
+ const date=new Date().toLocaleString("zh-CN")+(name?"":" · 未填写姓名，本次不含姓名共鸣");
+ document.getElementById("reportName").textContent=name||"未署名";
+ document.getElementById("reportDate").textContent=date;
+ const box=document.getElementById("aspectResults"); box.innerHTML="";
+ res.forEach(r=>{
+  const row=document.createElement("div"); row.className="row";
+  const nm=document.createElement("span"); nm.className="aname"; nm.textContent=r.a.name;
+  const boxes=document.createElement("div"); boxes.className="boxes";
+  for(let i=0;i<10;i++){const b=document.createElement("i"); b.className="box"+(i<r.boxes?" on":""); boxes.appendChild(b)}
+  const stars=document.createElement("div"); stars.className="stars";
+  for(let i=0;i<5;i++)stars.appendChild(starSvg(starState(r,i)));
+  const val=document.createElement("span"); val.className="value"+(r.dir>0?" pos":" neg"); val.textContent=fmtValue(r);
+  const v=document.createElement("div"); v.className="verdict"; const [who,line]=verdict(r); const qq=document.createElement("q"); qq.textContent=line; v.append(document.createTextNode(who),qq);
+  row.append(nm,boxes,stars,val,v); box.appendChild(row);
+ });
+ const sorted=[...res].sort((x,y)=>y.total-x.total||y.boxes-x.boxes);
+ const top=sorted[0], second=sorted[1];
+ const strong=res.filter(r=>r.boxes>=7).length;
+ const negs=res.filter(r=>r.dir<0), poss=res.filter(r=>r.dir>0);
+ let diagnosis;
+ if(top.boxes<=3)diagnosis="七相成长性俱微，灵光尚未显形。";
+ else{
+  diagnosis="主相为"+top.a.name+"（"+fmtValue(top)+"）";
+  if(second.boxes>=5)diagnosis+="，次相为"+second.a.name+"（"+fmtValue(second)+"）";
+  diagnosis+="。";
+  if(strong>=5)diagnosis+="诸相皆盛，择路时应看契合而非成长性。";
+ }
+ if(poss.length)diagnosis+="正向："+poss.map(r=>r.a.name).join("、")+"。";
+ if(negs.length)diagnosis+="负向："+negs.map(r=>r.a.name).join("、")+"。";
+ const deep=negs.filter(r=>r.stars>=3);
+ if(deep.length)diagnosis+=deep.map(r=>r.a.name).join("、")+"的灵光，正在重走道路尽头的王者走过的路。";
+ document.getElementById("diagnosis").textContent=diagnosis;
+ lastReport={name:name||"未署名",date,res,diagnosis};
+ document.getElementById("results").style.display="block";
+ document.getElementById("results").scrollIntoView({behavior:"smooth"});
+});
+
+// 把报告绘制到画布并保存为 PNG
+const KAI='"Kaiti SC","STKaiti","KaiTi","楷体","Noto Serif SC","Songti SC",SimSun,serif';
+const SANS='system-ui,-apple-system,"Microsoft YaHei",sans-serif';
+function wrapText(ctx,text,maxW){
+ const lines=[]; let line="";
+ for(const ch of text){
+  if(ctx.measureText(line+ch).width>maxW&&line){lines.push(line);line=ch}
+  else line+=ch;
+ }
+ if(line)lines.push(line);
+ return lines;
+}
+function drawStar(ctx,x,y,size,state){
+ const s=size/24, pts=state==="pos"?X_PTS:STAR_PTS;
+ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+ if(state==="pos"){ctx.translate(12,12);ctx.rotate(Math.PI/4);ctx.translate(-12,-12)}
+ ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath();
+ if(state==="off"){ctx.strokeStyle="#adada8";ctx.lineWidth=1.4;ctx.stroke()}
+ else{ctx.fillStyle=state==="pos"?"#1c1b19":"#000";ctx.fill()}
+ ctx.restore();
+}
+function drawSeal(ctx,x,y,w,h,text){
+ ctx.fillStyle="rgba(165,40,28,.92)"; ctx.fillRect(x,y,w,h);
+ ctx.strokeStyle="rgba(252,252,250,.4)"; ctx.lineWidth=1.5; ctx.strokeRect(x+3,y+3,w-6,h-6);
+ ctx.fillStyle="#fcfcfa"; ctx.font="17px "+KAI; ctx.textAlign="center";
+ [...text].forEach((ch,i)=>ctx.fillText(ch,x+w/2,y+25+i*20));
+ ctx.textAlign="left";
+}
+// 把页面背景的山水原样栅格化，供保存图片使用
+function loadInkScene(){
+ return new Promise(resolve=>{
+  const svg=document.getElementById("inkScene").cloneNode(true);
+  svg.removeAttribute("class"); svg.setAttribute("width","1200"); svg.setAttribute("height","900");
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml;charset=utf-8"}));
+  const img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};
+  img.onerror=()=>{URL.revokeObjectURL(url);resolve(null)};
+  img.src=url;
+ });
+}
+async function renderImage(rep, plain){
+ const W=720, PAD=56, SCALE=2, SHOW=190; // SHOW：报告下方露出的山水高度
+ const canvas=document.createElement("canvas"); let ctx=canvas.getContext("2d");
+ const COL_X=PAD+70, INNER=W-PAD*2;
+ // 先量出综合诊断的换行，确定画布高度
+ ctx.font="17px "+KAI;
+ const diagLines=wrapText(ctx,rep.diagnosis,INNER);
+ const ROW_H=98;
+ const H=PAD+124+rep.res.length*ROW_H+22+diagLines.length*27+52+PAD+SHOW;
+ canvas.width=W*SCALE; canvas.height=H*SCALE; ctx=canvas.getContext("2d"); ctx.scale(SCALE,SCALE);
+ ctx.fillStyle="#fcfcfa"; ctx.fillRect(0,0,W,H);
+ const scene=plain?null:await loadInkScene();
+ if(scene){
+  // 与页面一致：等比铺满，贴右下
+  const s=Math.max(W/1200,H/900);
+  ctx.drawImage(scene,W-1200*s,H-900*s,1200*s,900*s);
+ }
+ // 留白的纸面，保证文字清晰
+ const PH=H-56-SHOW;
+ ctx.fillStyle="rgba(255,255,255,.94)"; ctx.fillRect(28,28,W-56,PH);
+ ctx.strokeStyle="rgba(28,27,25,.6)"; ctx.lineWidth=1; ctx.strokeRect(28.5,28.5,W-57,PH-1);
+ ctx.strokeStyle="rgba(28,27,25,.2)"; ctx.strokeRect(23.5,23.5,W-47,PH+9);
+ drawSeal(ctx,W-PAD-38,PAD-2,38,52,"测定");
+ ctx.textBaseline="alphabetic"; ctx.textAlign="left";
+ let y=PAD+18;
+ ctx.fillStyle="#74746f"; ctx.font="15px "+KAI; ctx.fillText("无 常 法 · 七 相",PAD,y);
+ y+=48; ctx.fillStyle="#1c1b19"; ctx.font="38px "+KAI; ctx.fillText(rep.name,PAD,y);
+ y+=28; ctx.fillStyle="#74746f"; ctx.font="13px "+SANS; ctx.fillText(rep.date,PAD,y);
+ y+=30;
+ rep.res.forEach(r=>{
+  const line=ctx.createLinearGradient(PAD,0,W-PAD,0); line.addColorStop(0,"rgba(28,27,25,.32)"); line.addColorStop(1,"rgba(28,27,25,.05)");
+  ctx.strokeStyle=line; ctx.beginPath(); ctx.moveTo(PAD,y+.5); ctx.lineTo(W-PAD,y+.5); ctx.stroke();
+  const mid=y+32;
+  ctx.fillStyle="#1c1b19"; ctx.font="24px "+KAI; ctx.textAlign="left"; ctx.fillText(r.a.name,PAD,mid+2);
+  for(let i=0;i<10;i++){
+   const bx=COL_X+i*19, by=mid-15;
+   if(i<r.boxes){ctx.fillStyle="#1c1b19";ctx.fillRect(bx,by,15,15)}
+   else{ctx.strokeStyle="#adada8";ctx.lineWidth=1.4;ctx.strokeRect(bx+.7,by+.7,13.6,13.6)}
+  }
+  for(let i=0;i<5;i++)drawStar(ctx,COL_X+204+i*24,mid-19,22,starState(r,i));
+  ctx.fillStyle=r.dir<0?"#a5281c":"#1c1b19"; ctx.font="28px "+KAI; ctx.textAlign="right"; ctx.fillText(fmtValue(r),W-PAD,mid+4);
+  const [who,saying]=verdict(r);
+  ctx.textAlign="left"; ctx.fillStyle="#3b3b39"; ctx.font="16px "+KAI; ctx.fillText(who,COL_X,mid+28);
+  ctx.fillStyle="#74746f"; ctx.font="14px "+KAI; ctx.fillText(saying,COL_X,mid+49);
+  y+=ROW_H;
+ });
+ ctx.strokeStyle="rgba(28,27,25,.5)"; ctx.beginPath(); ctx.moveTo(PAD,y+.5); ctx.lineTo(W-PAD,y+.5); ctx.stroke();
+ y+=22; ctx.fillStyle="#1c1b19"; ctx.font="17px "+KAI;
+ diagLines.forEach((l,i)=>ctx.fillText(l,PAD,y+20+i*27));
+ y+=diagLines.length*27+34;
+ ctx.fillStyle="#adada8"; ctx.font="12px "+SANS;
+ ctx.fillText("方框＝成长性　十字星内缩为 X＝正向　涂黑＝负向　·　同人设定辅助工具",PAD,y);
+ return canvas;
+}
+document.getElementById("saveBtn").addEventListener("click",async()=>{
+ if(!lastReport)return;
+ const download=blob=>{
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download="无常法资质测定-"+lastReport.name+".png";a.click();URL.revokeObjectURL(url);
+ };
+ try{(await renderImage(lastReport)).toBlob(download,"image/png")}
+ catch(e){
+  // 个别浏览器不允许导出含矢量背景的画布，此时退回纯纸面
+  (await renderImage(lastReport,true)).toBlob(download,"image/png");
+ }
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{drawQuiz();window.scrollTo({top:0,behavior:"smooth"})});
+drawQuiz();
+</script>
+</body>
+</html>
