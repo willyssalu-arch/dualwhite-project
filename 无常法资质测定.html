@@ -17,6 +17,16 @@ header{position:relative;padding-right:64px}
 .eyebrow{font-family:var(--kai);color:var(--muted);letter-spacing:.35em;font-size:.86rem}
 h1{font-family:var(--kai);font-size:2.6rem;font-weight:400;letter-spacing:.2em;margin:2px 0 10px}
 h2{font-family:var(--kai);font-size:1.15rem;font-weight:400;letter-spacing:.4em;color:var(--ink2);margin:50px 0 2px;padding-bottom:10px}
+h2 small{font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;font-size:.74rem;letter-spacing:.08em;color:var(--faint);margin-left:14px}
+.parthint{font-size:.86rem;margin:10px 0 0}
+.pickrow{display:flex;align-items:center;gap:8px;padding:4px 14px;border-bottom:1px dotted rgba(28,27,25,.12)}
+.pickname{flex:1;color:var(--ink2)}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill label{display:inline-block;padding:2px 12px;font-size:.84rem;color:var(--faint);border:1px solid rgba(28,27,25,.18);border-radius:3px 7px 4px 6px;cursor:pointer;transition:.12s}
+.pill label:hover{color:var(--ink);border-color:var(--ink)}
+.pill input:checked+label{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill input:focus-visible+label{outline:1px solid var(--ink);outline-offset:2px}
 .brushline{border-bottom:1px solid;border-image:linear-gradient(90deg,rgba(28,27,25,.75),rgba(28,27,25,.3) 55%,rgba(28,27,25,0)) 1}
 p{margin:6px 0;color:var(--muted)}
 .small{font-size:.82rem;color:var(--muted)}
@@ -153,7 +163,7 @@ footer{color:var(--faint);font-size:.76rem;margin-top:40px}
   <div class="seal">无常</div>
   <div class="eyebrow">七相</div>
   <h1>资质测定</h1>
-  <p>二十问，皆与修行无关。凭第一反应作答；选项都不合意时，写下自己的做法。</p>
+  <p>二十八问，皆与修行无关。凭第一反应作答；选项都不合意时，写下自己的。</p>
   <div class="namefield">
     <label for="charName">姓名</label>
     <input class="line-input" type="text" id="charName" maxlength="40" placeholder="灵光会与姓名共鸣" autocomplete="off">
@@ -161,10 +171,15 @@ footer{color:var(--faint);font-size:.76rem;margin-top:40px}
 </header>
 
 <form id="quiz">
-  <h2 class="brushline">壹 · 择一</h2>
+  <h2 class="brushline">壹 · 单选题<small>每题选一项</small></h2>
+  <p class="parthint">下面这些事，你会怎么做。</p>
   <div id="part1"></div>
-  <h2 class="brushline">贰 · 择多</h2>
+  <h2 class="brushline">贰 · 单选题<small>每题选一项</small></h2>
+  <p class="parthint">下面是别人的事。选你觉得最像的一种。</p>
   <div id="part2"></div>
+  <h2 class="brushline">叁 · 多选题<small>每题选两项：留下一样，拿走一样</small></h2>
+  <p class="parthint">七样之中，只能留下一样，也必须拿走一样。</p>
+  <div id="part3"></div>
   <div class="actions">
     <button type="button" class="primary" id="submitBtn">生成测定</button>
     <button type="button" id="resetBtn">换题重测</button>
@@ -256,7 +271,8 @@ const aspects = [
 const K = aspects.map(a=>a.key);
 // 选项：[动作, 资质量加减, 倾向加减]；倾向为正＝执念握在手里，为负＝被执念牵着走（重走王者之路）
 // 每题五个选项：一个兼及型（多相并举）、两三个专注型（一相做到底）、一个淡漠型（几乎不作为）
-const singleBank = [
+// 行：自己会怎么做
+const actBank = [
  {t:"剥橘子时，那层白色的橘络。", o:[
   ["一根根撕净，摆成一排，再把橘子分给旁边的人","梵3 奇3 荒3","梵1 奇1 荒1"],
   ["撕到一丝不剩，才开始吃第一瓣","梵7 奇-3","梵-2"],
@@ -287,12 +303,6 @@ const singleBank = [
   ["没碰筷子，起身换了一家","寂6 奇2 空-2","寂-1"],
   ["吃完，付钱，从此绕开这条街","灵7 荒-4","灵-3"],
   ["吃完，付钱，下周照常来","荒-2 祸-2 奇-2 寂-1"]]},
- {t:"可以搬到五处中的任意一处住。", o:[
-  ["带院子的一楼，院子自己围、自己种，邻居来了就开门","空3 荒3 梵2 灵-1","空1 荒1 梵1"],
-  ["看得见全城的顶层，窗边架一台望远镜","梵7 灵2","梵-2"],
-  ["邻居互不往来的那栋，门口不挂名牌","灵7 荒-3","灵-2"],
-  ["可以按月换房间的那栋，行李不拆箱","奇7 梵-4 空-2","奇-3"],
-  ["哪处都没去看，留在原处","奇-3 空-2 荒-1 梵-1"]]},
  {t:"路边有一只翻不过身的虫子。", o:[
   ["蹲下看了一会儿，把它翻过来，拍照查了它的名字","奇3 荒3 梵3","奇1 荒1 梵1"],
   ["用树枝把它挑到没人踩的草丛里","荒5 空3","荒2 空1"],
@@ -305,12 +315,6 @@ const singleBank = [
   ["当场又买了三张奖券","祸7 梵-2","祸-3"],
   ["拆了，把零件改成别的东西","奇6 空3 梵-2","奇2 空1"],
   ["领奖时说不要了，空手回去","寂1 空-3 祸-2 奇-1"]]},
- {t:"一首歌循环了三天，听腻了。", o:[
-  ["删掉这一首，找了它的翻唱，把歌单按年份重新排好","寂3 奇3 梵3","寂1 奇1 梵1"],
-  ["把整个歌单清空，从头再建","寂6 奇3 空-3","寂-2 奇-1"],
-  ["换成一首从没听过的语种的歌","奇7 梵-2","奇2"],
-  ["留着不删，移到歌单最后","空6 寂-3","空-1"],
-  ["没换，接着放，当背景音","奇-3 寂-2 梵-1 空-1"]]},
  {t:"排队时，有人插到了你前面。", o:[
   ["请对方到后面去，对方不动就叫来工作人员，事后没再提","荒3 梵3 寂2 祸1","荒1 梵1 寂1"],
   ["提高声音，让整条队都听见","荒7 灵-3","荒-3"],
@@ -323,12 +327,6 @@ const singleBank = [
   ["原样贴好，写上“拒收”退回","寂6 空-3 奇-2","寂1"],
   ["放进储物间，一直没开","灵5 空3 奇-3","灵-2 空-1"],
   ["搁在门口，过了几天才想起来","奇-3 梵-3 祸-1"]]},
- {t:"冬天早晨，闹钟响了。", o:[
-  ["响第一声就起，把衣服捂热穿上，出门跑了一圈","荒4 梵3 空2","荒1 梵1 空1"],
-  ["按掉，等五分钟后的第二个，再等第三个","梵6 祸2 荒-2","梵-2"],
-  ["关掉全部闹钟，蒙头继续睡","寂5 灵3 梵-4","寂-2 灵-1"],
-  ["起来以后，把今天排好的事全部换掉","奇7 梵-4","奇-3"],
-  ["醒着躺到不得不起为止","荒-3 梵-2 奇-2"]]},
  {t:"给朋友指一条很绕的路。", o:[
   ["画了张图，标上几个沿途的记号，约好时间到路口接","梵3 荒3 奇2 空1","梵1 荒1 奇1"],
   ["写了一份精确到米和转弯次数的说明","梵7 奇-3","梵-2"],
@@ -365,12 +363,6 @@ const singleBank = [
   ["故意再拨慢五分钟，等别人发现","奇7 梵-4","奇-2"],
   ["摘下来收进柜子，墙上空着","寂6 梵-2 空-1","寂1"],
   ["没动它，照旧每天看它","荒-3 梵-2 奇-1"]]},
- {t:"路上有一枚硬币。", o:[
-  ["捡起来，在手里抛了一下，投进前面的募捐箱","祸3 奇2 荒2 空1 寂1","祸1 荒1"],
-  ["捡起来擦干净，放进专门攒硬币的罐子","空7 寂-2","空-1"],
-  ["捡起来抛三次，按正反决定今天走哪条路","祸7 奇3 梵-3","祸-3"],
-  ["一脚把它踢进了下水道口","寂6 荒2 空-3","寂-2"],
-  ["看见了，没弯腰，走过去","空-3 祸-3 奇-1"]]},
  {t:"常去的店换了老板，味道变了。", o:[
   ["把新菜试了一遍，向老板提了一条意见，回家照原来的味道做了一次","奇3 荒3 空3","奇1 荒1 空1"],
   ["结完账，删掉收藏，再没去过","寂7 空-3","寂1"],
@@ -401,12 +393,6 @@ const singleBank = [
   ["又投了一次，再被吞，又投了第三次","祸7 寂-2","祸-3"],
   ["换了个按钮和投币顺序，试它的反应","奇6 祸2","奇1"],
   ["看了它几秒，转身走了","荒-3 祸-3 梵-1"]]},
- {t:"窗外可以种一棵树。", o:[
-  ["种一棵会结果的，每年修一次枝，果子分给邻居","空3 梵3 荒3","空1 梵1 荒1"],
-  ["种四季常青、样子不变的","梵6 奇-4","梵-2"],
-  ["种每一季样子都不同的","奇7 梵-2","奇1"],
-  ["种高到能挡住对面所有窗户的","灵7 荒-2","灵-3"],
-  ["那块地一直空着，没种","寂1 空-3 奇-2 梵-2"]]},
  {t:"一件外套穿了八年，袖口磨破了。", o:[
   ["自己缝好袖口，算了算穿过多少次，又穿了一个冬天","空3 祸3 荒3","空1 祸1 荒1"],
   ["叠好捐掉，当天没再买新的","寂7 空-3","寂2"],
@@ -419,12 +405,6 @@ const singleBank = [
   ["人一到，就当着其他人的面发了火","荒7 灵-3","荒-3"],
   ["没等，没发消息，直接回家","寂5 灵4 荒-3","寂-2 灵-2"],
   ["站在原地等到人来，什么也没说","荒-3 奇-2 祸-1 寂-1"]]},
- {t:"自助餐，限时九十分钟。", o:[
-  ["先转一圈定好顺序，每样尝一口，最后只续最喜欢的那两样","梵3 奇3 空3","梵1 奇1 空1"],
-  ["从最贵的开始拿，吃到回本为止","祸7 空3","祸-2 空-1"],
-  ["每样都堆满一盘，吃不完也拿","空7 寂-3","空-3"],
-  ["拿了一盘，吃完就放下筷子等别人","寂6 空-4","寂1"],
-  ["别人拿什么，就跟着拿什么","奇-2 梵-2 荒-2 空-1"]]},
  {t:"抽屉深处翻出一把不知道开什么的钥匙。", o:[
   ["把家里的锁试了一遍，问了家里人，贴上标签收好","梵3 空3 荒2 祸1","梵1 空1"],
   ["当场扔进垃圾桶","寂7 空-3","寂1"],
@@ -438,72 +418,171 @@ const singleBank = [
   ["说了一句“今天到这儿”，各自散了","寂7 荒-2","寂-3"],
   ["让别人来带路，自己走到队尾","荒-3 梵-3 奇-1"]]}
 ];
-const multiBank = [
- {t:"搬去小一半的住处，哪些会带走？", o:[
-  ["一箱写满的旧笔记本，按年份捆好","梵5 空3","梵1 空1"],
-  ["别人写给你的信，一封不落","空6 寂-3","空-1"],
-  ["一只箱子能装下的东西，其余全部送人","寂6 荒2 空-3","寂2"],
-  ["借条、收据和记账本","祸6 梵2","祸-2"],
-  ["搬家公司装什么，就带什么","梵-3 空-2 荒-2 奇-1"]]},
- {t:"独自在陌生城市的一个下午，会做哪些事？", o:[
-  ["不看地图乱走，遇到没走过的路口就拐","奇6 梵-2","奇2"],
-  ["登上最高的地方，把街道的走向画下来","梵6 空1","梵1"],
-  ["一直走到天黑，脚上磨出水泡","荒6","荒1"],
-  ["找一家没什么人的店，坐在最里面的位子","灵6 荒-2","灵1"],
-  ["回住处拉上窗帘睡觉","寂1 奇-4 荒-3 空-1"]]},
- {t:"深夜在家，听到哪些声音会放下手里的事去看？", o:[
-  ["楼下的争吵","荒6 灵-2","荒-1"],
-  ["隔壁的哭声","空4 荒2 灵-2","空1"],
-  ["硬币落地后转了很久的声音","祸6 奇2","祸-1"],
-  ["什么东西断裂的一声，之后再没有动静","寂6","寂1"],
-  ["都听见了，没有起身","灵1 荒-3 奇-3 空-2"]]},
- {t:"替朋友照看阳台的花一个月，会做哪些事？", o:[
-  ["定好日程，按时按量浇水并记录","梵6 奇-2","梵1"],
-  ["把花盆换成自己觉得合适的样式和位置","梵4 空4","梵-2 空-1"],
-  ["把两盆并在一起，看会长成什么样","奇6 梵-2","奇-1"],
-  ["枯了一盆，告诉朋友并赔了一盆","荒5 祸4","荒1 祸2"],
-  ["想起来才浇一次","梵-4 荒-2 空-2"]]},
- {t:"下面哪些话，你自己说过不止一次？", o:[
-  ["“放回原处。”","梵6","梵-1"],
-  ["“凭什么。”","荒5 祸4","荒-2 祸-2"],
-  ["“别管我。”","灵6 荒-1","灵-2"],
-  ["“试试看。”","奇6","奇1"],
-  ["“随便。”","梵-3 荒-3 空-3 奇-1"]]},
- {t:"下面哪些事，你做过不止一次？", o:[
-  ["把多找的钱追上去退回","荒5 祸4","荒2 祸1"],
-  ["把别人弄乱的公用物品重新摆好","梵6","梵-1"],
-  ["为一件东西排了两小时以上的队","空6","空-1"],
-  ["聚会进行到一半，一个人先走了","灵5 寂3","灵-1 寂1"],
-  ["这些都没做过","荒-2 梵-2 空-2 灵-2 祸-1"]]},
- {t:"出门十天，包里一定有哪些？", o:[
-  ["备用的药、充电器和一份清单","梵6","梵1"],
-  ["一件用不上、但每次都带的旧物","空6 寂-3","空-1"],
-  ["耳机、帽子和墨镜","灵6","灵1"],
-  ["一副骰子或一副牌","祸5 奇3","祸-1 奇1"],
-  ["到出发前一晚，才随手塞进去的几件","梵-4 空-2 祸-1"]]},
- {t:"走在路上，哪些情景会让你停下来看？", o:[
-  ["两个孩子在分一袋糖","荒6","荒1"],
-  ["拆到一半的老房子","寂6","寂1"],
-  ["橱窗里一件标价很高的东西","空6","空-1"],
-  ["地图上没有标出的小巷","奇6 灵2","奇2"],
-  ["都没有停，一路走到目的地","奇-3 空-2 荒-2 寂-1"]]},
- {t:"一件做了很久的事，在哪些时候你停过手？", o:[
-  ["发现有人因此吃了亏","荒6","荒1"],
-  ["算出来投入的已经收不回","祸6","祸1"],
-  ["每天做的都和前一天一样","奇6 梵-2","奇-1"],
-  ["做到一半放下，之后再没碰过","寂6 空-2","寂-2"],
-  ["没有停过，一直做到别人叫停","寂-3 奇-3 荒-1 祸-1"]]},
- {t:"一个只属于你的房间，里面会放哪些？", o:[
-  ["一把只能从里面锁上的锁","灵6 荒-2","灵-2"],
-  ["一面贴满计划和清单的墙","梵6 奇-2","梵-1"],
-  ["一直想要、却没地方放的东西","空6 寂-3","空-2"],
-  ["一张可以随便弄乱、随便画的大桌子","奇5 荒2 梵-2","奇1"],
-  ["原来放着什么，就还是什么","空-3 奇-3 梵-2 灵-1"]]}
+// 观：讲的是别人的事。每题四种读法各指向不同的相，另有一个不置可否的选项
+const viewBank = [
+ {t:"一个人站在已经搬空的屋子里，手里还拿着钥匙。后来——", o:[
+  ["他把钥匙放在窗台上，带上门走了，再没回来","寂7 空-2","寂1"],
+  ["他一间一间看过去，把每个房间原来的样子画了下来","空6 梵3"],
+  ["他在空屋里住了下来，谁敲门也不开","灵7 荒-2","灵-1"],
+  ["他点了一把火，看着屋子烧完才走","寂7 荒3","寂-3"],
+  ["他站了一会儿，后来的事没有人知道","寂-1 空-1 灵-1"]]},
+ {t:"两个孩子在河边发现一只装满硬币的罐子。后来——", o:[
+  ["他们一枚一枚数清，对半分了","荒6 祸3","荒1"],
+  ["大的那个全拿走了，小的那个记了一辈子","祸7 空3","祸-2"],
+  ["他们把罐子埋回原处，约好谁也不说","灵5 寂3"],
+  ["他们把硬币全扔进河里，比谁扔得远","奇6 寂3 空-3"],
+  ["他们看了看，各自回家吃饭了","空-2 祸-2 荒-1"]]},
+ {t:"一座钟楼的钟，有一天忽然不走了。后来——", o:[
+  ["镇上的人各过各的时间，再没人对过表","奇6 灵3 梵-3"],
+  ["有个人每天爬上去，用手把指针拨到该在的位置","梵7 荒2","梵-2"],
+  ["人们把钟楼拆了，在原地种了树","寂6 空2"],
+  ["人们凑钱请来工匠，修好的那天全镇的人都来了","空5 荒3 梵2","空1"],
+  ["钟就那样停着，没有人提起","梵-2 荒-2 奇-1"]]},
+ {t:"擂台上，一个人已经倒下，另一个人还站着。后来——", o:[
+  ["站着的人伸手把他拉了起来","荒6 空2","荒2"],
+  ["站着的人又补了一拳","荒7 寂2","荒-3"],
+  ["倒下的人躺在那里，算着下一次要怎么还回来","祸7","祸-2"],
+  ["站着的人摘下拳套，从此没再上过台","寂6 灵3"],
+  ["灯灭了，观众散了","荒-2 祸-1 寂-1"]]},
+ {t:"一个旅人走到岔路口，两条路都没有路标。后来——", o:[
+  ["他抛了一枚硬币","祸7 奇2","祸-1"],
+  ["他走了没有脚印的那一条","奇7 灵2","奇1"],
+  ["他坐下来，画了一张两条路的地图，留给后来的人","梵6 空3","梵1"],
+  ["他转身往回走","寂6 奇-3"],
+  ["他在路口站到了天黑","奇-2 荒-2 梵-1"]]},
+ {t:"有人在集市上摆摊，说可以实现任何一个愿望，只收一枚铜钱。后来——", o:[
+  ["排队的人越来越多，队伍一直没有散","空7","空-2"],
+  ["有人掀了他的摊子","荒6 寂3","荒-2"],
+  ["一个人付了钱，许愿让这个摊子消失","寂7 空-3","寂-2"],
+  ["一个人付了两枚，说另一枚是替别人付的","祸6 荒3 空2","祸1"],
+  ["没有人停下来","空-3 奇-2 祸-1"]]},
+ {t:"有人把自己最好的伞借给朋友，伞被弄丢了。他对朋友说——", o:[
+  ["“丢了就丢了。”","寂6 祸-2","寂1"],
+  ["“你得赔我一把一样的。”","祸5 荒3 空2","祸-1"],
+  ["“那把伞我找了很久才买到。”","空7","空-1"],
+  ["“没事。”此后他再没借过东西给任何人","灵6 祸3","灵-2"],
+  ["他什么也没说，换了个话题","荒-2 祸-1 空-1"]]},
+ {t:"一个人被当众指出了一个错误。他说——", o:[
+  ["“是我错了，我现在改。”","荒6 梵3","荒1"],
+  ["“你当着这么多人的面说，是什么意思？”","荒6 祸3","荒-2"],
+  ["“按规定，这种事应该私下提出。”","梵7","梵-2"],
+  ["“那我不做了。”","寂7","寂-2"],
+  ["他笑了笑，没有回应","灵1 荒-3 梵-1"]]},
+ {t:"有人中了一笔很大的奖。他对家里人说的第一句话是——", o:[
+  ["“这笔钱得先想好怎么分。”","荒5 梵4","荒1"],
+  ["“我早就知道会轮到我。”","祸7","祸-2"],
+  ["“把想要的都买回来。”","空7","空-2"],
+  ["“别告诉任何人。”","灵7","灵-1"],
+  ["“哦，是吗。”","空-2 祸-2 奇-1"]]},
+ {t:"一个人做了十年的工作，明天是最后一天。他对同事说——", o:[
+  ["“东西我都按顺序交接好了。”","梵7","梵1"],
+  ["“终于完了。”","寂7","寂1"],
+  ["“接下来，我想试点完全不一样的。”","奇7","奇1"],
+  ["“这些年欠我的，没有人提过。”","祸7 荒2","祸-2"],
+  ["“明天见。”","寂-2 奇-2"]]},
+ {t:"邻居家的树长过了墙，枝叶落进他的院子。他——", o:[
+  ["对邻居说：“过线的那部分，我会自己锯掉。”","梵5 荒4","梵-1 荒-1"],
+  ["对邻居说：“果子落在我这边的，就算我的了。”","空6 祸3","空-1"],
+  ["对邻居说：“长得挺好的，由它去。”","奇5 寂2 梵-3"],
+  ["没去说，在自己这边把墙砌高了","灵7 梵2","灵-2"],
+  ["没去说，也没做什么","荒-2 梵-2 空-1"]]},
+ {t:"孩子问一个老人：人死了以后去哪里？老人说——", o:[
+  ["“哪里也不去，就是没有了。”","寂7","寂1"],
+  ["“去一个想要什么就有什么的地方。”","空7","空-1"],
+  ["“去一个没人管、也没人找得到的地方。”","灵7","灵-1"],
+  ["“好人去好地方，坏人去坏地方。”","祸6 荒3","祸1"],
+  ["“去问你妈妈。”","寂-1 空-1 灵-1"]]},
+ {t:"一个人每天把路边的垃圾捡走，持续了很多年。最说得通的解释是——", o:[
+  ["他受不了东西不在它该在的地方","梵7","梵-1"],
+  ["他觉得总得有人做，而别人都不做，这不公平","荒6 祸2","荒1"],
+  ["他知道这些迟早都会烂掉，只是想看着它们一件件消失","寂7","寂-2"],
+  ["他只是想有个理由一个人待着","灵7","灵-1"],
+  ["没有什么理由，习惯了","梵-1 荒-1 灵-1"]]},
+ {t:"一个人把赢来的奖杯全都送了人。最说得通的解释是——", o:[
+  ["赢的那一刻已经结束了，东西留着没有意义","寂7 空-3","寂1"],
+  ["他想让别人欠他一份情","祸7","祸-2"],
+  ["他想要的从来不是这些，是下一个还没赢到的","空5 奇4","空-2"],
+  ["他不想让人到家里来看这些","灵6","灵-1"],
+  ["家里放不下了","寂-1 空-1 祸-1"]]},
+ {t:"一个人明明能赢，却在最后一步认输了。最说得通的解释是——", o:[
+  ["那种赢法不公平，他不要这样的赢","荒7","荒2"],
+  ["他想看看输了以后会发生什么","奇7","奇1"],
+  ["他早就不想玩了，只是需要一个结束的时机","寂7","寂-1"],
+  ["他在等一个更大的回报","祸6 空3","祸-1"],
+  ["他算错了","荒-1 奇-1 祸-1"]]},
+ {t:"一个人把家里所有的门都换成了一样的锁。最说得通的解释是——", o:[
+  ["这样一把钥匙就能管住全部","梵7 空2","梵-2"],
+  ["他不想让任何人随便进来","灵7","灵-2"],
+  ["他被偷过，这笔账他一直记着","祸7","祸-2"],
+  ["旧锁各不相同，他看着难受","梵5 寂3 奇-3"],
+  ["锁匠那天打折","梵-1 灵-1 祸-1"]]},
+ {t:"一个人每到一个地方，住满一年就搬走。最说得通的解释是——", o:[
+  ["待久了，就没有新东西可看了","奇7 梵-2","奇-2"],
+  ["他不想让任何人太了解他","灵7","灵-2"],
+  ["他总觉得下一个地方才是他真正想要的","空7 奇2","空-2"],
+  ["一年是他给每件事定的期限，到了就结束","寂5 梵4","寂1"],
+  ["工作需要","奇-2 灵-1 空-1"]]},
+ {t:"一个人一直在帮助别人，从不求回报。最说得通的解释是——", o:[
+  ["他见不得有人被亏待","荒7","荒1"],
+  ["他想要的是所有人都过得好，一个都不能少","空7 荒2","空-2"],
+  ["他心里清楚这一切都留不住，所以做什么都无所谓","寂7","寂-3"],
+  ["他相信善有善报，只是不说出来","祸7","祸1"],
+  ["他闲着也是闲着","荒-1 空-1 寂-1"]]},
+ {t:"所有东西到最后都会——", o:[
+  ["消失","寂7","寂-1"],
+  ["回到该在的位置","梵7","梵1"],
+  ["变成别的东西","奇7","奇1"],
+  ["被算清楚","祸7","祸-1"],
+  ["差不多吧","寂-1 梵-1 奇-1"]]},
+ {t:"人最不该做的事是——", o:[
+  ["占别人的便宜","荒6 祸3","荒1"],
+  ["坏了规矩","梵7","梵-2"],
+  ["停在原地","奇7","奇-1"],
+  ["管别人的事","灵7","灵-1"],
+  ["说不好","荒-1 梵-1 奇-1"]]},
+ {t:"一个人最好的时候是——", o:[
+  ["什么都不缺的时候","空7","空-1"],
+  ["没有人找他的时候","灵7","灵1"],
+  ["一切都结束了的时候","寂7","寂-2"],
+  ["站在对手面前的时候","荒7","荒1"],
+  ["每天都差不多","空-1 灵-1 荒-1"]]},
+ {t:"如果能重来一次，他会——", o:[
+  ["把想要的都拿到手","空7","空-2"],
+  ["把欠的和被欠的都讨回来","祸7","祸-2"],
+  ["走另一条完全不同的路","奇7","奇1"],
+  ["不重来","寂7","寂1"],
+  ["照原样再过一遍","奇-2 空-1 祸-1"]]},
+ {t:"这世上真正靠得住的是——", o:[
+  ["自己的拳头","荒7","荒-1"],
+  ["写下来的规矩","梵7","梵1"],
+  ["没有人知道的地方","灵7","灵-1"],
+  ["什么都靠不住","寂7","寂-2"],
+  ["看情况","荒-1 梵-1 灵-1"]]},
+ {t:"别人都睡了以后，他——", o:[
+  ["把今天的账记完","祸6 梵3","祸1"],
+  ["才觉得这一天是自己的","灵7","灵1"],
+  ["想着哪些东西还没有到手","空7","空-2"],
+  ["出门去没人的街上走","奇5 灵3","奇1"],
+  ["也睡了","灵-1 空-1 祸-1"]]}
 ];
-const SINGLE_COUNT = 15, MULTI_COUNT = 5, MULTI_MAX = 3;
-const BOX_DIV = 3.8;
-const STAR_DIV = 2; // 倾向总量换算为十字星的除数 // 资质量换算为方框的除数
-const EXCLUDE_RATE = 0.15; // 自填做法时，被排除选项按此比例反向计入
+// 择：七样之中，留一样、去一样。每样各指向一相
+const pickBank = [
+ {t:"七样东西摆在面前。", o:[["一盏快燃尽的灯","寂"],["一只装不满的箱子","空"],["一扇只能从里面开的门","灵"],["一张画好格子的纸","梵"],["一副磨旧的拳套","荒"],["一架天平","祸"],["一把没配锁的钥匙","奇"]]},
+ {t:"七个地方。", o:[["拆空的旧屋","寂"],["堆满货的仓库","空"],["没有人烟的岛","灵"],["钟楼","梵"],["擂台","荒"],["当铺","祸"],["岔路口","奇"]]},
+ {t:"七种天气。", o:[["盖住一切的初雪","寂"],["收成时节的晴天","空"],["看不见人的大雾","灵"],["年年按时到来的季风","梵"],["雷暴","荒"],["只下在半条街上的雨","祸"],["说变就变的山雨","奇"]]},
+ {t:"七个字。", o:[["止","寂"],["得","空"],["隐","灵"],["序","梵"],["争","荒"],["偿","祸"],["变","奇"]]},
+ {t:"七种声音。", o:[["余音散尽后的安静","寂"],["钱币落进罐子","空"],["隔着墙的人声","灵"],["节拍器","梵"],["擂鼓","荒"],["骰子在碗里转","祸"],["从没听过的调子","奇"]]},
+ {t:"七件旧物。", o:[["烧剩一角的信","寂"],["攒了多年的票根","空"],["一顶能遮住脸的帽子","灵"],["一本记满的日程","梵"],["一副旧护腕","荒"],["一本账簿","祸"],["一张没去过的地方的地图","奇"]]},
+ {t:"七个时刻。", o:[["散场","寂"],["开箱","空"],["独自回家的路上","灵"],["整点","梵"],["对峙","荒"],["结账","祸"],["出发","奇"]]},
+ {t:"七种动物。", o:[["蜕下的蝉壳","寂"],["囤粮的松鼠","空"],["夜里才出来的猫头鹰","灵"],["织网的蜘蛛","梵"],["争地盘的公鹿","荒"],["记仇的乌鸦","祸"],["会变色的蜥蜴","奇"]]}
+];
+const ACT_COUNT = 12, VIEW_COUNT = 12, PICK_COUNT = 4;
+const SURFACE_W = 0.6, DEEP_W = 1.4; // 成长性：表层三成，深层七成
+const KEEP_GAIN = 6, REMOVE_LOSS = 4; // 择：留下与拿走对该相深层分的加减
+const GAP_MIN = 8, GAP_DIV = 6; // 深层高出表层达到 GAP_MIN 即为负向，每多 GAP_DIV 多涂黑一颗
+const BOX_DIV = 3.8; // 资质量换算为方框的除数
+const STAR_DIV = 2; // 倾向总量换算为十字星的除数
+const EXCLUDE_RATE = 0.15; // 自填时，被排除选项按此比例反向计入
 // 相制：一对相悖的执念同时成形时，彼此牵制，两者都更握得住
 const TEMPER_PAIRS = [["寂","空"],["梵","奇"],["荒","灵"]];
 // 相激：两种被牵着走的执念同时出现时，彼此加深
@@ -513,7 +592,9 @@ function parseDelta(s){
  s.split(" ").forEach(x=>{d[x[0]]=Number(x.slice(1))});
  return d;
 }
-[singleBank,multiBank].forEach((bank,m)=>bank.forEach(q=>{q.m=m;q.o=q.o.map(o=>({t:o[0],g:parseDelta(o[1]),p:parseDelta(o[2])}))}));
+// kind：act 行（表层）、view 观（深层）、pick 择（深层）
+[[actBank,"act"],[viewBank,"view"]].forEach(([bank,kind])=>bank.forEach(q=>{q.kind=kind;q.o=q.o.map(o=>({t:o[0],g:parseDelta(o[1]),p:parseDelta(o[2])}))}));
+pickBank.forEach(q=>{q.kind="pick";q.o=q.o.map(o=>({t:o[0],k:o[1]}))});
 
 function sample(arr,n){
  const a=arr.slice();
@@ -521,59 +602,85 @@ function sample(arr,n){
  return a.slice(0,n);
 }
 let drawn=[]; // 本次抽到的题
-function renderQuestion(container, q, index){
+function questionHead(q, index){
  const wrap=document.createElement("div"); wrap.className="question";
  const qt=document.createElement("div"); qt.className="qtext";
  const num=document.createElement("span"); num.className="qnum"; num.textContent=String(index+1).padStart(2,"0");
  const txt=document.createElement("span"); txt.textContent=q.t;
- if(q.m){const hint=document.createElement("span"); hint.className="qhint"; hint.textContent="至多 "+MULTI_MAX+" 项，可同时自填"; txt.appendChild(hint)}
  qt.append(num,txt); wrap.appendChild(qt);
+ return wrap;
+}
+function renderQuestion(container, q, index){
+ const wrap=questionHead(q,index);
  const choices=document.createElement("div"); choices.className="choices";
  const ownWrap=document.createElement("div"); ownWrap.className="ownwrap";
  const tag=document.createElement("span"); tag.className="owntag"; tag.textContent="己见";
- const own=document.createElement("input"); own.type="text"; own.className="line-input"; own.id="own_"+index; own.maxLength=200; own.placeholder="或者，写下你自己的做法";
+ const own=document.createElement("input"); own.type="text"; own.className="line-input"; own.id="own_"+index; own.maxLength=200;
+ own.placeholder=q.kind==="view"?"或者，写下你自己的说法":"或者，写下你自己的做法";
  ownWrap.append(tag,own);
  const syncOwn=()=>{
   const filled=own.value.trim()!=="";
   ownWrap.classList.toggle("filled",filled);
-  if(!q.m)choices.classList.toggle("replaced",filled);
+  choices.classList.toggle("replaced",filled);
  };
  q.o.forEach((opt,i)=>{
   const id="q_"+index+"_"+i;
   const item=document.createElement("div"); item.className="choice";
-  const input=document.createElement("input"); input.type=q.m?"checkbox":"radio"; input.name="q_"+index; input.id=id; input.value=String(i);
-  input.addEventListener("change",()=>{
-   // 单选题：选了选项，就不再算自填；多选题两者并存
-   if(q.m)limitMulti(index); else{own.value="";syncOwn()}
-   updateProgress();
-  });
+  const input=document.createElement("input"); input.type="radio"; input.name="q_"+index; input.id=id; input.value=String(i);
+  // 选了选项，就不再算自填
+  input.addEventListener("change",()=>{own.value="";syncOwn();updateProgress()});
   const label=document.createElement("label"); label.htmlFor=id; label.textContent=opt.t;
   item.append(input,label); choices.appendChild(item);
  });
  own.addEventListener("input",()=>{
-  // 单选题：写了自己的做法，就取消已选的选项
-  if(!q.m&&own.value.trim()!=="")document.querySelectorAll('input[name="q_'+index+'"]').forEach(el=>{el.checked=false});
+  // 写了自己的，就取消已选的选项
+  if(own.value.trim()!=="")document.querySelectorAll('input[name="q_'+index+'"]').forEach(el=>{el.checked=false});
   syncOwn(); updateProgress();
  });
  choices.appendChild(ownWrap);
  wrap.appendChild(choices); container.appendChild(wrap);
 }
+// 择：每样东西后面两个按钮，“留”一栏选一项，“去”一栏选一项
+function renderPick(container, q, index){
+ const wrap=questionHead(q,index);
+ const grid=document.createElement("div"); grid.className="choices picks";
+ q.o.forEach((opt,i)=>{
+  const row=document.createElement("div"); row.className="pickrow";
+  const name=document.createElement("span"); name.className="pickname"; name.textContent=opt.t;
+  row.appendChild(name);
+  [["qk_","留下","qr_"],["qr_","拿走","qk_"]].forEach(([prefix,text,other])=>{
+   const id=prefix+index+"_"+i;
+   const cell=document.createElement("span"); cell.className="pill";
+   const input=document.createElement("input"); input.type="radio"; input.name=prefix+index; input.id=id; input.value=String(i);
+   input.addEventListener("change",()=>{
+    // 同一样东西不能既留又去
+    const twin=document.getElementById(other+index+"_"+i); if(twin)twin.checked=false;
+    updateProgress();
+   });
+   const label=document.createElement("label"); label.htmlFor=id; label.textContent=text;
+   cell.append(input,label); row.appendChild(cell);
+  });
+  grid.appendChild(row);
+ });
+ wrap.appendChild(grid); container.appendChild(wrap);
+}
 function drawQuiz(){
- drawn=sample(singleBank,SINGLE_COUNT).concat(sample(multiBank,MULTI_COUNT));
- const part1Box=document.getElementById("part1"), part2Box=document.getElementById("part2");
- part1Box.innerHTML=""; part2Box.innerHTML="";
- drawn.forEach((q,i)=>renderQuestion(q.m?part2Box:part1Box,q,i));
+ drawn=sample(actBank,ACT_COUNT).concat(sample(viewBank,VIEW_COUNT),sample(pickBank,PICK_COUNT));
+ const boxes={act:document.getElementById("part1"),view:document.getElementById("part2"),pick:document.getElementById("part3")};
+ for(const k in boxes)boxes[k].innerHTML="";
+ drawn.forEach((q,i)=>(q.kind==="pick"?renderPick:renderQuestion)(boxes[q.kind],q,i));
  document.getElementById("results").style.display="none";
  document.getElementById("error").textContent="";
  updateProgress();
 }
 
-function picked(index){return [...document.querySelectorAll('input[name="q_'+index+'"]:checked')].map(el=>Number(el.value))}
-function ownText(index){return document.getElementById("own_"+index).value.trim()}
-function isAnswered(index){return picked(index).length>0||ownText(index)!==""}
-function limitMulti(index){
- const full=picked(index).length>=MULTI_MAX;
- document.querySelectorAll('input[name="q_'+index+'"]').forEach(el=>{el.disabled=full&&!el.checked});
+function checkedOf(name){return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(el=>Number(el.value))}
+function picked(index){return checkedOf("q_"+index)}
+function pickedPair(index){const k=checkedOf("qk_"+index), r=checkedOf("qr_"+index); return {keep:k.length?k[0]:null,remove:r.length?r[0]:null}}
+function ownText(index){const el=document.getElementById("own_"+index); return el?el.value.trim():""}
+function isAnswered(index){
+ if(drawn[index].kind==="pick"){const p=pickedPair(index); return p.keep!==null&&p.remove!==null}
+ return picked(index).length>0||ownText(index)!=="";
 }
 function updateProgress(){
  let answered=0;
@@ -601,33 +708,39 @@ function seedOffsets(name){
  K.forEach(k=>off[k]=base+Math.floor(rnd()*7)-3);
  return off;
 }
-// 排除法：自填做法即否定了这些选项——它们代表的相按比例扣回，题目未触及的相得到补偿
+// 排除法：自填即否定了这些选项——它们代表的相按比例扣回，题目未触及的相得到补偿
 function applyExclusion(q, excluded, G, bonus){
  excluded.forEach(i=>{const g=q.o[i].g; for(const k in g)G[k]-=g[k]*EXCLUDE_RATE});
  K.filter(k=>!q.o.some(o=>(o.g[k]||0)>=3)).forEach(k=>{G[k]+=bonus});
 }
 
 function compute(name){
- // G 资质量；N 触及该相的题数；H 握得住的次数；X 被牵着走的次数
- const G={}, N={}, H={}, X={}, pMax={}; K.forEach(k=>{G[k]=0;N[k]=0;H[k]=0;X[k]=0;pMax[k]=0});
+ // S 表层资质量（行）；D 深层资质量（观、择）；Ns/Nd 触及该相的题数；H 握得住的次数；X 被牵着走的次数
+ const S={}, D={}, Ns={}, Nd={}, H={}, X={}; K.forEach(k=>{S[k]=0;D[k]=0;Ns[k]=0;Nd[k]=0;H[k]=0;X[k]=0});
+ const sigParts=[];
  drawn.forEach((q,i)=>{
-  // 本次抽到的题里，各相倾向的可得上限
-  K.forEach(k=>{
-   const abs=q.o.map(o=>Math.abs(o.p[k]||0)).sort((x,y)=>y-x);
-   pMax[k]+=q.m?abs.slice(0,MULTI_MAX).reduce((s,v)=>s+v,0):abs[0];
-  });
+  if(q.kind==="pick"){
+   const pr=pickedPair(i); sigParts.push(q.t+":"+pr.keep+"/"+pr.remove);
+   if(pr.keep!==null){const k=q.o[pr.keep].k; D[k]+=KEEP_GAIN; Nd[k]++}
+   if(pr.remove!==null)D[q.o[pr.remove].k]-=REMOVE_LOSS;
+   return;
+  }
+  const G=q.kind==="view"?D:S, N=q.kind==="view"?Nd:Ns;
   const sel=picked(i), touched={};
+  sigParts.push(q.t+":"+sel.join(",")+(ownText(i)?"*":""));
   sel.forEach(v=>{
    const o=q.o[v];
    for(const k in o.g){G[k]+=o.g[k]; if(o.g[k]>=3)touched[k]=1}
    for(const k in o.p){if(o.p[k]>0)H[k]+=o.p[k]; else X[k]-=o.p[k]}
   });
   for(const k in touched)N[k]++;
-  if(ownText(i))applyExclusion(q,q.o.map((_,j)=>j).filter(j=>!sel.includes(j)),G,q.m?3:4);
+  if(ownText(i))applyExclusion(q,q.o.map((_,j)=>j).filter(j=>!sel.includes(j)),G,4);
  });
  // 追问本心：同一种执念在互不相干的事上反复出现，比一次强烈的表态更作数
- K.forEach(k=>{G[k]*=0.5+0.15*Math.min(N[k],8)});
- const P={}; K.forEach(k=>{
+ const depth=n=>0.5+0.15*Math.min(n,8);
+ const N={}, P={};
+ K.forEach(k=>{S[k]*=depth(Ns[k]); D[k]*=depth(Nd[k]); N[k]=Ns[k]+Nd[k]});
+ K.forEach(k=>{
   P[k]=H[k]-X[k];
   if(X[k]>=3&&H[k]===0)P[k]-=2; // 从未收住过
   if(H[k]>=3&&X[k]===0)P[k]+=1; // 从未失手过
@@ -636,13 +749,18 @@ function compute(name){
  AGGRAVATE_PAIRS.forEach(([a,b])=>{if(X[a]>=2&&X[b]>=2){P[a]-=1;P[b]-=1}});
  // 记着账却从不当面：怨无处去
  if(X["祸"]>=2&&N["荒"]<=1)P["祸"]-=1;
+ // 表里相悖：心里有而行动上不露的执念是压着的，压得越深越近于王者
+ K.forEach(k=>{
+  const gap=D[k]-S[k];
+  if(gap>=GAP_MIN)P[k]=Math.min(P[k],0)-Math.ceil(gap/GAP_DIV);
+ });
  const off=seedOffsets(name);
  // 没有无方向的相：恰好相抵时，先看这份答卷整体是收得住还是收不住，再看作答本身
  const lean=K.reduce((s,k)=>s+P[k],0);
- const sig=hashStr(drawn.map((q,i)=>q.t+":"+picked(i).join(",")+(ownText(i)?"*":"")).join("|"));
+ const sig=hashStr(sigParts.join("|"));
  return aspects.map((a,idx)=>{
   const k=a.key;
-  const boxes=clamp(Math.round(G[k]/BOX_DIV)+off[k],0,10);
+  const boxes=clamp(Math.round((SURFACE_W*S[k]+DEEP_W*D[k])/BOX_DIV)+off[k],0,10);
   let dir=P[k]>0?1:P[k]<0?-1:0;
   if(dir===0)dir=lean>0?1:lean<0?-1:((sig>>>idx)&1?1:-1);
   const stars=clamp(Math.round(Math.abs(P[k])/STAR_DIV),1,5);
