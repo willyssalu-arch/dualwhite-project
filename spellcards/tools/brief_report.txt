@@ -1,4 +1,4 @@
-简写 812 条，错误 0 条，数字提示 83 条；原文 194367 字 → 简写 126999 字（65%）
+简写 925 条，错误 0 条，数字提示 90 条；原文 229057 字 → 简写 148686 字（64%）
 
 == 错误 ==
 
@@ -56,6 +56,11 @@ o-synaptic_static_2 突触静止（XGE）缺失数字：6
 o-summon_dinosaur 恐龙召唤术（AU）缺失数字：1 2 3
 o-summon_fiend 邪魔召唤术（PHB24）缺失数字：1 2 3
 o-summon_fiend_2 邪魔召唤术（TCE）缺失数字：1 2 3
+o-teleport 传送术（PHB24）缺失数字：1d100 1d8
+o-temple_of_the_gods 神庙术（XGE）缺失数字：20 4
+o-befuddlement 摧心术（PHB24）缺失数字：2014
+o-mighty_fortress 坚固堡垒（XGE）缺失数字：3
+o-time_ravage 时光蹂躏（EGW）缺失数字：10 12
 p-finger_guns 手指枪（铳士）缺失数字：30
 p-finger_guns_2 手指枪（尖塔Ⅰ）缺失数字：30
 p-ballistic_smite 斩击弹（铳士）缺失数字：1
@@ -86,3 +91,5 @@ p-summon_jack_o_lantern 召唤南瓜灯（胧忆岛）缺失数字：000
 p-summon_shadow 暗影召唤术（克苏鲁）缺失数字：1 2
 p-doom_of_stacked_stones 叠石之灾（黯潮）缺失数字：1 2 3 4 5
 p-ray_of_contamination 污染射线（德城）缺失数字：1 6 7
+p-charnel_banquet 停灵飨（黯潮）缺失数字：9
+p-contamination_immunity 污染免疫（德城）缺失数字：7
