@@ -204,25 +204,48 @@ function renderPicked() {
 
 /* ---------------- 卡片（第3步） ----------------
    每张纸 3 列（列宽 374pt，2 倍尺寸），卡片按「已选」顺序自上而下填满一列再换下一列、满 3 列换页；
-   卡片高度随内容自适应，不跨列、不跨页。编辑内容按法术 id 存在 localStorage。 */
-const EDIT_KEY = 'spellcards.edits';
-let edits = loadEdits();
+   卡片高度随内容自适应，不跨列、不跨页。编辑内容按法术 id 存在 localStorage。
+   文本分「详细」（原站全文）与「简写」（data/spells_brief.json，戏法至四环、不含 PHB14）两种模式，
+   两种模式共用已选列表，编辑内容分开保存；简写模式下没有简写的法术仍显示详细原文。 */
+const MODE_KEY = 'spellcards.mode';
+const EDIT_KEYS = { full: 'spellcards.edits', brief: 'spellcards.edits.brief' };
+let BRIEF = null;                       // 法术 id → { body, higher, meta? }；加载失败时为 null，只用详细模式
+let mode = 'full';
+let edits = {};
 
-function loadEdits() {
-  try { return JSON.parse(localStorage.getItem(EDIT_KEY)) || {}; } catch (e) { return {}; }
+function readEdits(m) {
+  try { return JSON.parse(localStorage.getItem(EDIT_KEYS[m])) || {}; } catch (e) { return {}; }
+}
+function writeEdits(m, v) {
+  try { localStorage.setItem(EDIT_KEYS[m], JSON.stringify(v)); } catch (e) { /* 仅本次会话有效 */ }
 }
 function saveEdits() {
-  try { localStorage.setItem(EDIT_KEY, JSON.stringify(edits)); } catch (e) { /* 仅本次会话有效 */ }
+  writeEdits(mode, edits);
 }
 
-/** 卡片四个可编辑字段的原文。 */
+function setMode(m) {
+  mode = m === 'brief' && BRIEF ? 'brief' : 'full';
+  edits = readEdits(mode);
+  try { localStorage.setItem(MODE_KEY, mode); } catch (e) { /* 忽略 */ }
+  document.querySelectorAll('#modeSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.mode === mode);
+  });
+  layoutCards();
+}
+
+/** 卡片四个可编辑字段的原文（随文本模式变化）；fallback 表示简写模式下该法术没有简写。 */
 function cardFields(s) {
   const sub = `${s.level === 0 ? '戏法' : s.level + '环'}·${s.school}${s.ritual ? '·仪式' : ''}｜${s.source}`;
   // 未能完整拆分的法术：不显示要素行，正文显示原文全文（去掉与卡片标题重复的首行）
-  const meta = s.parse_ok ? [s.casting_time, s.range, s.components, s.duration].join('｜') : '';
-  const body = s.parse_ok ? [s.body, s.higher].filter(Boolean).join('\n')
+  let meta = s.parse_ok ? [s.casting_time, s.range, s.components, s.duration].join('｜') : '';
+  let body = s.parse_ok ? [s.body, s.higher].filter(Boolean).join('\n')
     : (s.text ? s.text.split('\n').slice(1).join('\n') : '（未取得正文，请查看原站）');
-  return { title: `${s.name_zh} ${s.name_en}`.trim(), sub, meta, body };
+  const b = mode === 'brief' && BRIEF ? BRIEF[s.id] : null;
+  if (b) {
+    if (b.meta) meta = b.meta;           // 原站要素行解析不全时，简写数据给出修正后的要素行
+    body = [b.body, b.higher].filter(Boolean).join('\n');
+  }
+  return { title: `${s.name_zh} ${s.name_en}`.trim(), sub, meta, body, fallback: mode === 'brief' && !b };
 }
 
 function setEditable(node) {
@@ -251,6 +274,7 @@ function buildCard(s) {
     f[k].addEventListener('blur', () => layoutCards());   // 编辑完再重排，避免输入中光标跳动
   }
   if (!cur.meta) f.meta.style.display = 'none';
+  if (orig.fallback) card.append(el('span', { class: 'c-badge', title: '该法术暂无简写，显示详细原文' }, '原文'));
   card.append(el('div', { class: 'c-top' }, f.title, f.sub), f.meta, f.body,
     el('button', { type: 'button', class: 'c-reset', title: '撤销该卡的全部修改', onclick: () => {
       delete edits[s.id];
@@ -391,8 +415,9 @@ function savePng(ev) {
 }
 
 function exportData() {
-  const blob = new Blob([JSON.stringify({ app: 'spellcards', version: 1, picked, edits }, null, 1)],
-    { type: 'application/json' });
+  saveEdits();
+  const data = { app: 'spellcards', version: 2, mode, picked, edits: readEdits('full'), editsBrief: readEdits('brief') };
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
   const a = el('a', { href: URL.createObjectURL(blob), download: 'spellcards-data.json' });
   document.body.append(a);
   a.click();
@@ -406,9 +431,12 @@ function importData(file) {
       const d = JSON.parse(rd.result);
       if (d.app !== 'spellcards') throw new Error('格式不符');
       picked = (d.picked || []).filter(id => byId.has(id));
-      edits = { ...edits, ...(d.edits || {}) };
-      savePicked();
+      // version 1 只有详细模式的 edits；version 2 另有简写模式的 editsBrief
       saveEdits();
+      writeEdits('full', { ...readEdits('full'), ...(d.edits || {}) });
+      writeEdits('brief', { ...readEdits('brief'), ...(d.editsBrief || {}) });
+      edits = readEdits(mode);
+      savePicked();
       renderPicked();
       render();
     } catch (e) {
@@ -433,6 +461,22 @@ async function init() {
   SPELLS = data.spells;
   SPELLS.forEach(s => byId.set(s.id, s));
   document.getElementById('meta').textContent = `共 ${data.count} 条，抓取于 ${data.generated}。`;
+  try {
+    const res = await fetch('data/spells_brief.json');
+    if (!res.ok) throw new Error(res.status);
+    BRIEF = (await res.json()).brief;
+  } catch (e) {
+    BRIEF = null;                       // 简写数据不可用：隐藏切换，只用详细模式
+  }
+  document.getElementById('modeSeg').hidden = !BRIEF;
+  let savedMode = 'full';
+  try { savedMode = localStorage.getItem(MODE_KEY) || 'full'; } catch (e) { /* 忽略 */ }
+  mode = savedMode === 'brief' && BRIEF ? 'brief' : 'full';
+  edits = readEdits(mode);
+  document.querySelectorAll('#modeSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.mode === mode);
+    b.addEventListener('click', () => { if (b.dataset.mode !== mode) setMode(b.dataset.mode); });
+  });
   buildFilters();
   render();
   renderPicked();

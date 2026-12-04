@@ -1,0 +1,69 @@
+简写 640 条，错误 0 条，数字提示 64 条；原文 139978 字 → 简写 92529 字（66%）
+
+== 错误 ==
+
+== 数字提示 ==
+o-toll_the_dead 亡者丧钟（PHB24）缺失数字：10
+o-ceremony 典礼术（XGE）缺失数字：4
+o-gift_of_alacrity 灵敏之赐（EGW）缺失数字：8
+o-hex 脆弱诅咒（PHB24）缺失数字：5
+o-hunter_s_mark 猎人印记（PHB24）缺失数字：5
+o-tasha_s_caustic_brew 塔莎酸蚀酿（TCE）缺失数字：1
+o-air_bubble 空气泡泡（AAG）缺失数字：2 3
+o-animal_messenger 动物信使（PHB24）缺失数字：2
+o-battle_familiar 战斗魔宠（AU）缺失数字：1 2 3
+o-find_steed 寻获坐骑（PHB24）缺失数字：2 4
+o-homunculus_servant 人工生命仆从（EFA）缺失数字：0 2 3
+o-rime_s_binding_ice 雾凇霜缚（FTD）缺失数字：2 3
+o-shining_smite 闪耀斩（PHB24）缺失数字：2014
+o-spider_climb 蛛行术（PHB24）缺失数字：2
+o-spray_of_cards 卡牌喷射（BMT）缺失数字：2 3
+o-summon_beast 野兽召唤术（PHB24）缺失数字：2 3
+o-summon_beast_2 野兽召唤术（TCE）缺失数字：2 3
+o-tasha_s_mind_whip 塔莎心灵鞭（TCE）缺失数字：1
+o-vortex_warp 涡旋翘曲（SCC）缺失数字：1 2 3
+o-wither_and_bloom_2 靡叶生华（SCC）缺失数字：2 3
+o-antagonize 敌意术（BMT）缺失数字：3 4
+o-ashardalon_s_stride 阿莎德隆奔行（FTD）缺失数字：3 4
+o-intellect_fortress 智能壁垒（TCE）缺失数字：1
+o-spirit_shroud 魂灵环绕（TCE）缺失数字：2
+o-summon_fey 妖精召唤术（PHB24）缺失数字：2 3
+o-summon_fey_2 妖精召唤术（TCE）缺失数字：2 3 4
+o-summon_shadowspawn 暗影衍体召唤术（TCE）缺失数字：2 3
+o-summon_undead 亡灵召唤术（PHB24）缺失数字：1 2 3
+o-summon_undead_2 亡灵召唤术（TCE）缺失数字：1 2 3
+o-tiny_servant 迷你仆役（XGE）缺失数字：3
+o-gate_seal 界门封锁（SO）缺失数字：6
+o-giant_insect 巨虫术（PHB24）缺失数字：1 2
+o-leomund_s_secret_chest 李欧蒙秘藏箱（PHB24）缺失数字：2 3
+o-raulothim_s_psychic_lance 劳洛希姆心灵长枪（FTD）缺失数字：4 5
+o-spellfire_storm 咒火风暴（FR）缺失数字：000 25
+o-spirit_of_death 死神灵魄（BMT）缺失数字：3 4
+o-summon_aberration 异怪召唤术（PHB24）缺失数字：2 3
+o-summon_aberration_2 异怪召唤术（TCE）缺失数字：2 3
+o-summon_construct 构装召唤术（PHB24）缺失数字：2 3 4
+o-summon_construct_2 构装召唤术（TCE）缺失数字：2 3 4
+o-summon_elemental 元素召唤术（PHB24）缺失数字：2 3
+o-summon_elemental_2 元素召唤术（TCE）缺失数字：2 3
+p-finger_guns 手指枪（铳士）缺失数字：30
+p-finger_guns_2 手指枪（尖塔Ⅰ）缺失数字：30
+p-ballistic_smite 斩击弹（铳士）缺失数字：1
+p-delerium_orb 妄彩球（德城）缺失数字：1 2
+p-perforating_shot 贯星一条（铳士）缺失数字：1
+p-spiny_shield 尖刺护盾（谦卑林战役）缺失数字：1
+p-krail_s_maggot 克拉尔之蛆（黯潮）缺失数字：2
+p-life_tether 生命链接（鬼谷14）缺失数字：2
+p-ominous_winds 不详妖风（黯潮）缺失数字：12
+p-shared_vision 共享视界（胧忆岛）缺失数字：3
+p-warp_bolt 扭曲矢（德城）缺失数字：1 2 3
+p-conjure_cannonball 加农炮击（铳士）缺失数字：1
+p-dara_blocks 达良之块（胧忆岛）缺失数字：000 5
+p-freedom_of_the_wave 浪之自由（塔尔多雷）缺失数字：1
+p-lost 迷失（黯潮）缺失数字：9
+p-ride_the_rifts 驱隙电闪（德城）缺失数字：1 3 4
+p-delerium_blast 妄能爆破（德城）缺失数字：1 4 5
+p-knife_of_fate 命运之刃（黯潮）缺失数字：1
+p-lunar_transfer 月之转移（黯潮）缺失数字：19 250 40
+p-shape_plants 植物塑形（谦卑林战役）缺失数字：4
+p-spider_song 蜘蛛之歌（黯潮）缺失数字：3 5
+p-stellar_bodies 恒星之躯（谦卑林战役）缺失数字：1 4
