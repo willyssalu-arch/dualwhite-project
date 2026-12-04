@@ -1,0 +1,179 @@
+:root {
+  --bg: #ece0c4;          /* 羊皮纸底 */
+  --panel: #f8f1e0;       /* 浅羊皮 */
+  --ink: #2b2118;
+  --muted: #6b5a45;
+  --line: #c9b48c;
+  --accent: #6d4c2f;      /* 深褐 */
+  --hover: #efe2c4;
+  --picked: #e3cf9f;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+a { color: var(--accent); }
+button {
+  font: inherit;
+  padding: 4px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--accent);
+  cursor: pointer;
+}
+button:hover { background: var(--hover); }
+
+.top { padding: 16px 16px 4px; }
+.top h1 { margin: 0; font-size: 22px; color: var(--accent); }
+.sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  padding: 12px 16px 24px;
+}
+.search-panel, .picked-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  min-width: 0;
+}
+
+.searchbar { display: flex; gap: 8px; flex-wrap: wrap; }
+.searchbar input {
+  flex: 1 1 220px;
+  padding: 6px 10px;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fffaf0;
+}
+
+.filters { margin-top: 10px; font-size: 13px; }
+.filters .group { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 3px 0; }
+.filters .group b { min-width: 3em; color: var(--accent); }
+.filters label { white-space: nowrap; cursor: pointer; }
+.filters .all { padding: 0 6px; font-size: 12px; }
+.filters .note { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+
+.result-head { display: flex; justify-content: space-between; margin: 10px 0 6px; color: var(--muted); font-size: 13px; }
+.table-wrap { overflow-x: auto; max-height: 70vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; }
+.results { width: 100%; border-collapse: collapse; font-size: 13px; }
+.results th {
+  position: sticky; top: 0;
+  background: var(--accent); color: #fff;
+  text-align: left; font-weight: normal; padding: 5px 6px; white-space: nowrap;
+}
+.results td { padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.results tbody tr { cursor: pointer; }
+.results tbody tr:hover { background: var(--hover); }
+.results tbody tr.on { background: var(--picked); }
+.results .en { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.results .name { color: var(--ink); text-decoration: underline dotted; }
+.results .c-sel { width: 24px; }
+.results tr.detail td { background: #fffaf0; cursor: default; white-space: pre-wrap; font-size: 12.5px; }
+.results tr.detail .meta { color: var(--muted); }
+.flag { display: inline-block; padding: 0 4px; margin-right: 2px; border-radius: 3px; background: #d9c39a; font-size: 11px; }
+
+.picked-head { display: flex; justify-content: space-between; align-items: center; }
+.picked-head h2 { margin: 0; font-size: 16px; color: var(--accent); }
+.picked { margin: 8px 0; padding-left: 22px; max-height: 60vh; overflow-y: auto; font-size: 13px; }
+.picked li { padding: 2px 0; }
+.picked .rm { margin-left: 6px; padding: 0 5px; font-size: 11px; }
+
+.picked .mv { margin-left: 4px; padding: 0 4px; font-size: 11px; }
+
+/* ---------------- 卡片预览 ----------------
+   纸张按 Letter 的 2 倍尺寸排版（1224×1584pt），再缩放 0.5 显示，
+   以免浏览器的中文最小字号限制把 6.5pt 正文放大。下列尺寸均为 2 倍值。 */
+.preview-panel {
+  margin: 0 16px 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+}
+.preview-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.preview-head h2 { margin: 0; font-size: 16px; color: var(--accent); }
+.tools { display: flex; gap: 8px; }
+.btn {
+  display: inline-block; padding: 4px 10px; border: 1px solid var(--accent); border-radius: 4px;
+  background: var(--panel); color: var(--accent); cursor: pointer;
+}
+.btn:hover { background: var(--hover); }
+.hint { color: var(--muted); font-size: 12px; }
+.sheets { display: flex; flex-direction: column; align-items: center; gap: 16px; overflow-x: auto; padding: 8px 0; }
+.sheet-frame { width: 612pt; height: 792pt; flex: none; overflow: hidden; box-shadow: 0 2px 10px rgba(60, 40, 20, .35); }
+.sheet {
+  width: 1224pt; height: 1584pt;
+  transform: scale(.5); transform-origin: 0 0;
+  background: #ece0c4;
+  padding: 60pt 44pt 70pt;
+  position: relative;
+  color: #1f1a33;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+.sheet .sheet-title {
+  position: absolute; top: 18pt; left: 44pt; right: 44pt;
+  border-bottom: 1.2pt solid #73593c; font-weight: bold; font-size: 18pt; color: #000; padding-bottom: 4pt;
+}
+.sheet .sheet-foot { position: absolute; bottom: 24pt; left: 44pt; font-size: 11pt; color: #9b8d78; }
+.sheet .sheet-no { position: absolute; bottom: 24pt; right: 44pt; font-size: 11pt; color: #9b8d78; }
+.cols { display: flex; gap: 7pt; height: 1454pt; }
+.col { width: 374pt; flex: none; display: flex; flex-direction: column; gap: 7pt; }
+.measure { position: absolute; left: -99999px; top: 0; visibility: hidden; }
+.measure .col { display: block; }
+.measure .card { margin-bottom: 7pt; }
+
+.card {
+  position: relative;
+  background: #f8f1e0;
+  border: 2.2pt solid #4d3824;
+  border-radius: 9pt;
+  box-shadow: inset 0 0 0 2.2pt #f8f1e0, inset 0 0 0 3.2pt #8a6c4a;
+  padding: 11pt 13pt 12pt;
+}
+.card .c-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8pt; }
+.card .c-title { font-weight: bold; font-size: 15.2pt; color: #1f1a33; }
+.card .c-sub { font-size: 12.4pt; color: #4d4538; white-space: nowrap; }
+.card .c-meta { font-size: 12.4pt; color: #4d4538; margin-top: 2pt; padding-bottom: 5pt; border-bottom: .8pt solid #9a8b73; }
+.card .c-body { font-size: 13pt; line-height: 1.3; margin-top: 5pt; white-space: pre-wrap; }
+.card [contenteditable] { outline: none; border-radius: 3pt; }
+.card [contenteditable]:hover { background: rgba(214, 190, 140, .35); }
+.card [contenteditable]:focus { background: #fffaf0; box-shadow: 0 0 0 1.5pt #b08a55; }
+.card .c-reset {
+  position: absolute; top: -2pt; right: -2pt; display: none;
+  font-size: 18pt; padding: 2pt 10pt; border-radius: 6pt;
+}
+.card:hover .c-reset { display: block; }
+.card.edited { box-shadow: inset 0 0 0 2.2pt #f8f1e0, inset 0 0 0 3.2pt #b0662a; }
+/* 超过一列高的卡：先缩小正文；仍超出则限高、标红并提示（打印前请编辑精简） */
+.card.dense .c-body { font-size: 11pt; line-height: 1.22; }
+.card.too-tall { max-height: 100%; overflow: hidden; border-color: #b3261e; }
+.card.too-tall::after {
+  content: "内容超过一列，请编辑精简";
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: #b3261e; color: #fff; font-size: 12pt; text-align: center; padding: 3pt 0;
+}
+.sheets .empty { color: var(--muted); font-size: 13px; padding: 24px; }
+button:disabled { opacity: .5; cursor: default; }
+
+/* 导出 PDF / 图片用的临时容器（压在页面内容之下）：去掉标红提示、恢复按钮与编辑高亮 */
+.export-root { position: absolute; left: 0; top: 0; z-index: -1; }
+.exporting .card .c-reset,
+.exporting .card.too-tall::after { display: none !important; }
+.exporting .card.too-tall { border-color: #4d3824; }
+.exporting .card.edited { box-shadow: inset 0 0 0 2.2pt #f8f1e0, inset 0 0 0 3.2pt #8a6c4a; }
+.exporting .card [contenteditable] { background: none !important; box-shadow: none !important; }
+
+@media (max-width: 800px) {
+  .sheet-frame { zoom: .5; }
+  .layout { grid-template-columns: 1fr; }
+  .results .c-cls { display: none; }
+}

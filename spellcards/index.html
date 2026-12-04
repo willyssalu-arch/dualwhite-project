@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>法术小记卡</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>法术小记卡</h1>
+  <p class="sub">查询 5E 法术并生成法术小记卡片。数据来自
+    <a href="https://5echm.kagangtuya.top/" target="_blank" rel="noopener">5E不全书</a>
+    的「5E万法大全」与「合作方万法大全」，<span id="meta">加载中…</span></p>
+</header>
+
+<main class="layout">
+  <section class="search-panel">
+    <div class="searchbar">
+      <input id="kw" type="search" placeholder="搜索法术名（中文或英文）…" autocomplete="off">
+      <button id="toggleFilters" type="button">隐藏筛选</button>
+      <button id="resetFilters" type="button">重置筛选</button>
+    </div>
+    <div id="filters" class="filters"></div>
+    <div class="result-head">
+      <span id="count">—</span>
+      <span class="hint">点击行勾选；点击法术名查看全文</span>
+    </div>
+    <div class="table-wrap">
+      <table class="results">
+        <thead>
+          <tr><th class="c-sel"></th><th>法术名</th><th>环阶</th><th>学派</th><th class="c-cls">职业</th>
+            <th>时间</th><th>成分</th><th>特殊</th><th>来源</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="picked-panel">
+    <div class="picked-head">
+      <h2>已选法术 <span id="pickedCount">0</span></h2>
+      <button id="clearPicked" type="button">清空</button>
+    </div>
+    <ol id="picked" class="picked"></ol>
+  </aside>
+</main>
+
+<section class="preview-panel">
+  <div class="preview-head">
+    <h2>卡片预览</h2>
+    <div class="tools">
+      <button id="savePdf" type="button">另存为PDF</button>
+      <button id="savePng" type="button">另存为图片</button>
+      <button id="exportData" type="button">导出卡片数据</button>
+      <label class="btn">导入卡片数据<input id="importData" type="file" accept=".json,application/json" hidden></label>
+    </div>
+  </div>
+  <p class="hint">点击卡片上的文字可直接编辑，修改自动保存在本浏览器中；「恢复原文」可撤销该卡的全部修改。
+    「导出/导入卡片数据」用于在其他电脑或浏览器之间转移已选法术与编辑内容。
+    「另存为PDF / 图片」把每页渲染成图片后下载（PDF 中的文字不可选中）。</p>
+  <div id="sheets" class="sheets"></div>
+  <div id="measure" class="measure" aria-hidden="true"></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

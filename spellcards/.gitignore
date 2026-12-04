@@ -1,0 +1,3 @@
+# 抓取脚本的原始页面缓存
+tools/.cache/
+__pycache__/
