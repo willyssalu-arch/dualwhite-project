@@ -1,4 +1,4 @@
-简写 640 条，错误 0 条，数字提示 64 条；原文 139978 字 → 简写 92529 字（66%）
+简写 812 条，错误 0 条，数字提示 83 条；原文 194367 字 → 简写 126999 字（65%）
 
 == 错误 ==
 
@@ -45,6 +45,17 @@ o-summon_construct 构装召唤术（PHB24）缺失数字：2 3 4
 o-summon_construct_2 构装召唤术（TCE）缺失数字：2 3 4
 o-summon_elemental 元素召唤术（PHB24）缺失数字：2 3
 o-summon_elemental_2 元素召唤术（TCE）缺失数字：2 3
+o-animate_objects 活化物件（PHB24）缺失数字：4
+o-summon_celestial 天界召唤术（PHB24）缺失数字：2 3
+o-summon_celestial_2 天界召唤术（TCE）缺失数字：2 3
+o-summon_draconic_spirit 龙类灵魄召唤术（FTD）缺失数字：2 3 4
+o-summon_dragon 龙类召唤术（PHB24）缺失数字：2 3 4
+o-summon_plant 植物召唤术（AU）缺失数字：1 2 3
+o-synaptic_static 突触静止（PHB24）缺失数字：6
+o-synaptic_static_2 突触静止（XGE）缺失数字：6
+o-summon_dinosaur 恐龙召唤术（AU）缺失数字：1 2 3
+o-summon_fiend 邪魔召唤术（PHB24）缺失数字：1 2 3
+o-summon_fiend_2 邪魔召唤术（TCE）缺失数字：1 2 3
 p-finger_guns 手指枪（铳士）缺失数字：30
 p-finger_guns_2 手指枪（尖塔Ⅰ）缺失数字：30
 p-ballistic_smite 斩击弹（铳士）缺失数字：1
@@ -67,3 +78,11 @@ p-lunar_transfer 月之转移（黯潮）缺失数字：19 250 40
 p-shape_plants 植物塑形（谦卑林战役）缺失数字：4
 p-spider_song 蜘蛛之歌（黯潮）缺失数字：3 5
 p-stellar_bodies 恒星之躯（谦卑林战役）缺失数字：1 4
+p-freedom_of_the_wind 风之自由（塔尔多雷）缺失数字：1
+p-krail_s_rot 克拉尔之腐（黯潮）缺失数字：9
+p-magic_mirror 魔镜反射（艾巢）缺失数字：5 6
+p-neutralizing_field 中和场域（德城）缺失数字：5
+p-summon_jack_o_lantern 召唤南瓜灯（胧忆岛）缺失数字：000
+p-summon_shadow 暗影召唤术（克苏鲁）缺失数字：1 2
+p-doom_of_stacked_stones 叠石之灾（黯潮）缺失数字：1 2 3 4 5
+p-ray_of_contamination 污染射线（德城）缺失数字：1 6 7
