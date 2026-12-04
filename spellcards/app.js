@@ -1,7 +1,8 @@
 /* 法术小记卡 —— 查询区（第2步）、卡片预览与编辑（第3步）、另存为 PDF／图片（第4步）
    数据：data/spells.json（由 tools/crawl_spells.py 生成）。
    筛选规则沿用原站「万法大全」：学派/时间/职业/环阶/书籍 组内任一命中、组间同时满足；
-   「特殊」组勾选项须全部满足；关键词匹配中文名或英文名。与原站不同处：某组一项都不勾时视为不限制。 */
+   「特殊」组勾选项须全部满足；关键词匹配中文名或英文名；某组一项都不勾时该组不匹配任何法术。
+   默认勾选同原站（特殊/凡骨不勾），另外 PHB14 默认不勾。 */
 'use strict';
 
 const GROUPS = [
@@ -10,7 +11,7 @@ const GROUPS = [
   { key: 'school', title: '学派', items: ['防护', '咒法', '预言', '惑控', '塑能', '幻术', '死灵', '变化'] },
   { key: 'class', title: '职业', items: ['吟游诗人', '牧师', '德鲁伊', '圣武士', '游侠', '术士', '法师', '魔契师', '奇械师', '魔战士', '无职'] },
   { key: 'action', title: '时间', items: ['动作', '附赠', '反应', '其他'] },
-  { key: 'book', title: '书籍', items: [] },   // 由数据生成
+  { key: 'book', title: '书籍', items: [], off: ['PHB14'] },   // 选项由数据生成；off 为默认不勾的项
   { key: 'special', title: '特殊', all: true, items: [['专注', '专注'], ['仪式', '仪式'], ['言语', '言语成分'], ['姿势', '姿势成分'],
     ['材料', '材料成分'], ['价耗', '有价值/会消耗的材料']] },
   { key: 'special', title: '凡骨', all: true, items: [['非专', '无专注'], ['非仪', '非仪式'], ['非言', '无言语'], ['非姿', '无姿势'],
@@ -73,7 +74,16 @@ function buildFilters() {
     box.append(row);
   });
   box.append(el('p', { class: 'note' },
-    '同一组内任选其一即可；「特殊」「凡骨」中勾选的条件须全部满足；某组一项都不勾时视为不限制。'));
+    '同一组内任选其一即可；某组一项都不勾时该组不显示任何法术；「特殊」「凡骨」中勾选的条件须全部满足。PHB14 默认不勾。'));
+  applyDefaultFilters();
+}
+
+/** 默认勾选：特殊/凡骨不勾，其余各组全勾（各组 off 中列出的项除外）。 */
+function applyDefaultFilters() {
+  document.querySelectorAll('#filters .group').forEach((row, gi) => {
+    const g = GROUPS[gi];
+    row.querySelectorAll('input').forEach(c => { c.checked = !g.all && !(g.off || []).includes(c.value); });
+  });
 }
 
 function readFilters() {
@@ -86,10 +96,10 @@ function readFilters() {
 
 function matches(s, kw, f) {
   if (kw && !(s.name_zh + s.name_en).toLowerCase().includes(kw)) return false;
-  if (f.table.length && !f.table.includes(s.table)) return false;
+  if (!f.table.includes(s.table)) return false;
   const tags = s.tags;
   for (const k of ['level', 'school', 'class', 'action', 'book']) {
-    if (f[k].length && !f[k].some(v => tags.includes(v))) return false;
+    if (!f[k].some(v => tags.includes(v))) return false;
   }
   return f.special.every(v => tags.includes(v));
 }
@@ -437,7 +447,7 @@ async function init() {
     ev.target.textContent = hide ? '显示筛选' : '隐藏筛选';
   });
   document.getElementById('resetFilters').addEventListener('click', () => {
-    document.querySelectorAll('#filters input').forEach(c => { c.checked = false; });
+    applyDefaultFilters();
     document.getElementById('kw').value = '';
     render();
   });
