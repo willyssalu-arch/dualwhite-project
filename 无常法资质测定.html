@@ -579,9 +579,10 @@ const pickBank = [
 const ACT_COUNT = 12, VIEW_COUNT = 12, PICK_COUNT = 4;
 const SURFACE_W = 0.6, DEEP_W = 1.4; // 成长性：表层三成，深层七成
 const KEEP_GAIN = 6, REMOVE_LOSS = 4; // 择：留下与拿走对该相深层分的加减
-const GAP_MIN = 8, GAP_DIV = 6; // 深层高出表层达到 GAP_MIN 即为负向，每多 GAP_DIV 多涂黑一颗
+const GAP_MIN = 24, GAP_DIV = 6; // 深层高出表层达到 GAP_MIN 即为负向，每多 GAP_DIV 多涂黑一颗
 const BOX_DIV = 3.8; // 资质量换算为方框的除数
 const STAR_DIV = 2; // 倾向总量换算为十字星的除数
+const VIEW_X_RATE = 0.25; // 观里的负向倾向按此比例计入
 const EXCLUDE_RATE = 0.15; // 自填时，被排除选项按此比例反向计入
 // 相制：一对相悖的执念同时成形时，彼此牵制，两者都更握得住
 const TEMPER_PAIRS = [["寂","空"],["梵","奇"],["荒","灵"]];
@@ -731,7 +732,8 @@ function compute(name){
   sel.forEach(v=>{
    const o=q.o[v];
    for(const k in o.g){G[k]+=o.g[k]; if(o.g[k]>=3)touched[k]=1}
-   for(const k in o.p){if(o.p[k]>0)H[k]+=o.p[k]; else X[k]-=o.p[k]}
+   // 说别人的事时话说得重，不等于自己收不住：观里的负向倾向打折计入
+   for(const k in o.p){if(o.p[k]>0)H[k]+=o.p[k]; else X[k]-=o.p[k]*(q.kind==="view"?VIEW_X_RATE:1)}
   });
   for(const k in touched)N[k]++;
   if(ownText(i))applyExclusion(q,q.o.map((_,j)=>j).filter(j=>!sel.includes(j)),G,4);
@@ -743,7 +745,7 @@ function compute(name){
  K.forEach(k=>{
   P[k]=H[k]-X[k];
   if(X[k]>=3&&H[k]===0)P[k]-=2; // 从未收住过
-  if(H[k]>=3&&X[k]===0)P[k]+=1; // 从未失手过
+  if(H[k]>=3&&X[k]===0)P[k]+=2; // 从未失手过
  });
  TEMPER_PAIRS.forEach(([a,b])=>{if(N[a]>=3&&N[b]>=3){P[a]+=1;P[b]+=1}});
  AGGRAVATE_PAIRS.forEach(([a,b])=>{if(X[a]>=2&&X[b]>=2){P[a]-=1;P[b]-=1}});
