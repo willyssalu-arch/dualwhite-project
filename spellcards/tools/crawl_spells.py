@@ -79,6 +79,7 @@ def html_to_text(frag):
     for ln in s.split('\n'):
         ln = re.sub(r'[ 　]+', ' ', ln).strip()
         ln = re.sub(r'(?<=%s) (?=\S)|(?<=\S) (?=%s)' % (_CJK, _CJK), '', ln)
+        ln = re.sub(r'(\s*｜\s*)+', '｜', ln).strip('｜ ')        # 表格空单元格
         if not ln:
             continue
         if lines and lines[-1] == '•':              # <LI><DIV>… 的列表项：符号与内容并为一行
@@ -131,7 +132,8 @@ def parse_index(table, fname):
 # ---------------- 详述页 ----------------
 
 def extract_block(raw, anchor):
-    """返回锚点所在标题起、至下一个标题（h1~h6）止的 HTML 片段；找不到锚点返回 None。"""
+    """返回锚点所在标题起、至下一个同级或更高级标题止的 HTML 片段；找不到锚点返回 None。
+    法术后附的召唤物数据卡等用更低级的标题（如 h5/h6），需一并收入。"""
     m = None
     for a in (anchor, html.escape(anchor, quote=True)):
         m = re.search(r'(?is)<(h[1-6]|a|p|div|span)\b[^>]*\b(?:id|name)\s*=\s*["\']%s["\'][^>]*>' % re.escape(a), raw)
@@ -139,17 +141,22 @@ def extract_block(raw, anchor):
             break
     if not m:
         return None
-    start = m.start()
-    if m.group(1).lower() not in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'):      # 锚点在标题内部的 <a> 上
-        hm = re.search(r'(?is)<h[1-6][^>]*>(?:(?!</h[1-6]>).)*$', raw[:m.end()])
+    start, level = m.start(), 4
+    if m.group(1).lower().startswith('h'):
+        level = int(m.group(1)[1])
+    else:                                                    # 锚点在标题内部的 <a> 上
+        hm = re.search(r'(?is)<h([1-6])[^>]*>(?:(?!</h[1-6]>).)*$', raw[:m.end()])
         if hm:
-            start = hm.start()
-    nxt = re.search(r'(?is)<h[1-6]\b', raw[m.end():])
-    end = m.end() + nxt.start() if nxt else len(raw)
-    body_end = raw.lower().find('</body>', start)
-    if body_end != -1:
-        end = min(end, body_end)
-    return raw[start:end]
+            start, level = hm.start(), int(hm.group(1))
+    return raw[start:block_end(raw, m.end(), level)]
+
+
+def block_end(raw, pos, level):
+    """pos 之后第一个级别 ≤ level 的标题位置（或 </body>、文末）。"""
+    nxt = re.search(r'(?is)<h([1-%d])\b' % level, raw[pos:])
+    end = pos + nxt.start() if nxt else len(raw)
+    body_end = raw.lower().find('</body>', pos)
+    return min(end, body_end) if body_end != -1 else end
 
 
 def parse_detail(lines):
@@ -213,10 +220,9 @@ def main():
         frag = extract_block(raw, s['anchor']) if raw else None
         if frag is not None and s['name_zh'] not in (html_to_text(frag) or [''])[0]:
             # 原站索引的锚点指向了别的法术（如「幸运符」链到 #Sanctum_of_the_Flock）：按名称在同页重新定位
-            hm = re.search(r'(?is)<h[1-6]\b[^>]*>\s*(?:<[^>]+>\s*)*%s\s*(?:<[^>]+>\s*)*[｜|]' % re.escape(s['name_zh']), raw)
+            hm = re.search(r'(?is)<h([1-6])\b[^>]*>\s*(?:<[^>]+>\s*)*%s\s*(?:<[^>]+>\s*)*[｜|]' % re.escape(s['name_zh']), raw)
             if hm:
-                nxt = re.search(r'(?is)<h[1-6]\b', raw[hm.end():])
-                frag = raw[hm.start():hm.end() + nxt.start() if nxt else len(raw)]
+                frag = raw[hm.start():block_end(raw, hm.end(), int(hm.group(1)))]
                 relocated.append(s)
         if frag is None:
             s.update({'heading': '', 'type_line': '', 'casting_time': '', 'range': '', 'components': '', 'duration': '',
